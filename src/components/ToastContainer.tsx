@@ -14,14 +14,14 @@ export const ToastContainer: React.FC = () => {
           key={toast.id}
           className={`pointer-events-auto flex items-center justify-between p-3.5 rounded-sm shadow-xl border backdrop-blur-md transition-all duration-300 animate-in fade-in slide-in-from-bottom-2 ${
             toast.type === 'success'
-              ? 'bg-[#001A0D] text-white border-[#D4AF37]/50'
+              ? 'bg-[#02180E] text-white border-[#DFB76C]/50'
               : toast.type === 'error'
               ? 'bg-rose-950 text-rose-100 border-rose-800'
               : 'bg-neutral-900 text-neutral-100 border-neutral-700'
           }`}
         >
           <div className="flex items-center gap-3">
-            {toast.type === 'success' && <CheckCircle2 className="w-4 h-4 text-[#D4AF37] shrink-0" />}
+            {toast.type === 'success' && <CheckCircle2 className="w-4 h-4 text-[#DFB76C] shrink-0" />}
             {toast.type === 'error' && <AlertCircle className="w-4 h-4 text-rose-400 shrink-0" />}
             {toast.type === 'info' && <Info className="w-4 h-4 text-emerald-400 shrink-0" />}
             <span className="text-xs font-medium tracking-wide leading-snug">{toast.message}</span>

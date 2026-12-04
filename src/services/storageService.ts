@@ -6,7 +6,8 @@ import {
   StoreSettings, 
   HeroSlide, 
   Review, 
-  ContactMessage 
+  ContactMessage,
+  AppUser
 } from '../types';
 import { 
   SEED_PRODUCTS, 
@@ -42,7 +43,10 @@ const STORAGE_KEYS = {
   CART: 'emerald_haya_cart_v1',
   WISHLIST: 'emerald_haya_wishlist_v1',
   ADMIN_AUTH: 'emerald_haya_admin_session_v1',
-  LAST_FIREBASE_SYNC: 'emerald_haya_last_firebase_sync'
+  LAST_FIREBASE_SYNC: 'emerald_haya_last_firebase_sync',
+  USERS: 'emerald_haya_users_v1',
+  DELETED_PRODUCTS: 'emerald_haya_deleted_products_v1',
+  DELETED_CATEGORIES: 'emerald_haya_deleted_categories_v1'
 };
 
 /**
@@ -73,49 +77,70 @@ export function cleanFirestoreData<T>(input: T): T {
 }
 
 export const StorageService = {
+  // Deletion Tracking to prevent deleted data from ever resurrecting on refresh
+  getDeletedProductIds(): string[] {
+    try {
+      const stored = localStorage.getItem(STORAGE_KEYS.DELETED_PRODUCTS);
+      return stored ? JSON.parse(stored) : [];
+    } catch {
+      return [];
+    }
+  },
+
+  addDeletedProductId(id: string): void {
+    const list = this.getDeletedProductIds();
+    if (!list.includes(id)) {
+      list.push(id);
+      localStorage.setItem(STORAGE_KEYS.DELETED_PRODUCTS, JSON.stringify(list));
+    }
+  },
+
+  getDeletedCategoryIds(): string[] {
+    try {
+      const stored = localStorage.getItem(STORAGE_KEYS.DELETED_CATEGORIES);
+      return stored ? JSON.parse(stored) : [];
+    } catch {
+      return [];
+    }
+  },
+
+  addDeletedCategoryId(id: string): void {
+    const list = this.getDeletedCategoryIds();
+    if (!list.includes(id)) {
+      list.push(id);
+      localStorage.setItem(STORAGE_KEYS.DELETED_CATEGORIES, JSON.stringify(list));
+    }
+  },
+
   // Products
   getProducts(): Product[] {
     try {
       const stored = localStorage.getItem(STORAGE_KEYS.PRODUCTS);
+      const deletedIds = new Set(this.getDeletedProductIds());
       if (stored) {
         const parsed = JSON.parse(stored);
-        if (Array.isArray(parsed) && parsed.length > 0) {
-          // Verify if products need PKR price calibration (e.g. if previous prices were stored in old USD numbers < 1000)
-          let needsCalibration = false;
-          const calibrated = parsed.map((p: Product) => {
-            if (typeof p.price === 'number' && p.price < 900) {
-              needsCalibration = true;
-              const convertedPrice = Math.max(950, Math.round((p.price * 25) / 50) * 50);
-              return {
-                ...p,
-                price: convertedPrice,
-                oldPrice: p.oldPrice && p.oldPrice < 900 ? Math.round((p.oldPrice * 25) / 50) * 50 : p.oldPrice
-              };
-            }
-            return p;
-          });
-
-          if (needsCalibration) {
-            localStorage.setItem(STORAGE_KEYS.PRODUCTS, JSON.stringify(calibrated));
-            return calibrated;
-          }
-
-          return parsed;
+        if (Array.isArray(parsed)) {
+          const valid = parsed.filter((p: Product) => !deletedIds.has(p.id));
+          return valid;
         }
       }
     } catch (e) {
       console.error('Error reading products from storage:', e);
     }
-    // Seed initial products
-    this.saveProducts(SEED_PRODUCTS);
-    return SEED_PRODUCTS;
+    // Seed initial products if no valid storage exists
+    const deletedIds = new Set(this.getDeletedProductIds());
+    const initialValid = SEED_PRODUCTS.filter((p) => !deletedIds.has(p.id));
+    this.saveProducts(initialValid);
+    return initialValid;
   },
 
   saveProducts(products: Product[]): void {
     try {
-      localStorage.setItem(STORAGE_KEYS.PRODUCTS, JSON.stringify(products));
+      const deletedIds = new Set(this.getDeletedProductIds());
+      const filtered = products.filter((p) => !deletedIds.has(p.id));
+      localStorage.setItem(STORAGE_KEYS.PRODUCTS, JSON.stringify(filtered));
       // Asynchronously sync index to Firebase Firestore
-      this.syncProductsToFirestore(products).catch((err) => {
+      this.syncProductsToFirestore(filtered).catch((err) => {
         console.warn('Firestore products sync notice:', err?.message || err);
       });
     } catch (e) {
@@ -140,14 +165,33 @@ export const StorageService = {
     }
   },
 
-  async deleteProductFromFirestore(id: string): Promise<void> {
+  async deleteProductFromFirestore(id: string, remainingProducts?: Product[]): Promise<void> {
+    this.addDeletedProductId(id);
     const firestore = db;
     if (!firestore) return;
     try {
       await deleteDoc(doc(firestore, 'products', id));
+      if (remainingProducts) {
+        await this.syncProductsToFirestore(remainingProducts);
+      }
       localStorage.setItem(STORAGE_KEYS.LAST_FIREBASE_SYNC, new Date().toISOString());
     } catch (e: any) {
       console.warn('Firebase Firestore delete product notice:', e?.message || e);
+    }
+  },
+
+  async deleteCategoryFromFirestore(id: string, remainingCategories?: Category[]): Promise<void> {
+    this.addDeletedCategoryId(id);
+    const firestore = db;
+    if (!firestore) return;
+    try {
+      await deleteDoc(doc(firestore, 'categories', id));
+      if (remainingCategories) {
+        this.saveCategories(remainingCategories);
+      }
+      localStorage.setItem(STORAGE_KEYS.LAST_FIREBASE_SYNC, new Date().toISOString());
+    } catch (e: any) {
+      console.warn('Firebase Firestore delete category notice:', e?.message || e);
     }
   },
 
@@ -155,8 +199,11 @@ export const StorageService = {
     const firestore = db;
     if (!firestore) return;
     try {
+      const deletedIds = new Set(this.getDeletedProductIds());
+      const filtered = products.filter((p) => !deletedIds.has(p.id));
+      
       // Save top products and catalog index document (without oversized payload or undefined fields)
-      const sanitizedItems = products.slice(0, 100).map((p) =>
+      const sanitizedItems = filtered.slice(0, 100).map((p) =>
         cleanFirestoreData({
           ...p,
           discount: p.discount !== undefined ? p.discount : null,
@@ -170,7 +217,7 @@ export const StorageService = {
 
       const catalogPayload = cleanFirestoreData({
         updatedAt: new Date().toISOString(),
-        count: products.length,
+        count: filtered.length,
         items: sanitizedItems
       });
 
@@ -182,6 +229,7 @@ export const StorageService = {
   },
 
   resetProductsToDefault(): Product[] {
+    localStorage.removeItem(STORAGE_KEYS.DELETED_PRODUCTS);
     this.saveProducts(SEED_PRODUCTS);
     return SEED_PRODUCTS;
   },
@@ -190,23 +238,31 @@ export const StorageService = {
   getCategories(): Category[] {
     try {
       const stored = localStorage.getItem(STORAGE_KEYS.CATEGORIES);
+      const deletedCatIds = new Set(this.getDeletedCategoryIds());
       if (stored) {
         const parsed = JSON.parse(stored);
-        if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+        if (Array.isArray(parsed)) {
+          const valid = parsed.filter((c: Category) => !deletedCatIds.has(c.id));
+          return valid;
+        }
       }
     } catch (e) {
       console.error('Error reading categories:', e);
     }
-    this.saveCategories(INITIAL_CATEGORIES);
-    return INITIAL_CATEGORIES;
+    const deletedCatIds = new Set(this.getDeletedCategoryIds());
+    const initialValid = INITIAL_CATEGORIES.filter((c) => !deletedCatIds.has(c.id));
+    this.saveCategories(initialValid);
+    return initialValid;
   },
 
   saveCategories(categories: Category[]): void {
     try {
-      localStorage.setItem(STORAGE_KEYS.CATEGORIES, JSON.stringify(categories));
+      const deletedCatIds = new Set(this.getDeletedCategoryIds());
+      const filtered = categories.filter((c) => !deletedCatIds.has(c.id));
+      localStorage.setItem(STORAGE_KEYS.CATEGORIES, JSON.stringify(filtered));
       const firestore = db;
       if (firestore) {
-        const cleanCategories = categories.map((c) =>
+        const cleanCategories = filtered.map((c) =>
           cleanFirestoreData({
             ...c,
             description: c.description || '',
@@ -787,11 +843,15 @@ export const StorageService = {
       }
 
       // Check remote categories from content/categories or /categories collection
+      const deletedCatIds = new Set(this.getDeletedCategoryIds());
+      const deletedProdIds = new Set(this.getDeletedProductIds());
+
       if (categoriesSnap && categoriesSnap.exists()) {
         const remoteCategories = categoriesSnap.data()?.categories as Category[];
         if (Array.isArray(remoteCategories) && remoteCategories.length > 0) {
-          result.categories = remoteCategories;
-          localStorage.setItem(STORAGE_KEYS.CATEGORIES, JSON.stringify(remoteCategories));
+          const filteredCats = remoteCategories.filter((c) => !deletedCatIds.has(c.id));
+          result.categories = filteredCats;
+          localStorage.setItem(STORAGE_KEYS.CATEGORIES, JSON.stringify(filteredCats));
         }
       } else {
         try {
@@ -800,7 +860,7 @@ export const StorageService = {
             const list: Category[] = [];
             catColSnap.forEach((d) => {
               const data = d.data() as Category;
-              if (data && data.name) list.push(data);
+              if (data && data.name && !deletedCatIds.has(data.id)) list.push(data);
             });
             if (list.length > 0) {
               result.categories = list;
@@ -817,25 +877,26 @@ export const StorageService = {
           const remoteColProducts: Product[] = [];
           productsColSnap.forEach((d) => {
             const data = d.data() as Product;
-            if (data && data.name && data.price) {
+            if (data && data.name && data.price && !deletedProdIds.has(data.id)) {
               remoteColProducts.push(data);
             }
           });
 
           if (remoteColProducts.length > 0) {
-            const local = this.getProducts();
+            const local = this.getProducts().filter((p) => !deletedProdIds.has(p.id));
             const map = new Map<string, Product>();
             local.forEach((p) => map.set(p.id, p));
             remoteColProducts.forEach((p) => map.set(p.id, p));
-            const merged = Array.from(map.values());
+            const merged = Array.from(map.values()).filter((p) => !deletedProdIds.has(p.id));
             result.products = merged;
             localStorage.setItem(STORAGE_KEYS.PRODUCTS, JSON.stringify(merged));
           }
         } else if (catalogSnap && catalogSnap.exists()) {
           const remoteProducts = catalogSnap.data()?.items as Product[];
           if (Array.isArray(remoteProducts) && remoteProducts.length > 0) {
-            result.products = remoteProducts;
-            localStorage.setItem(STORAGE_KEYS.PRODUCTS, JSON.stringify(remoteProducts));
+            const filteredProds = remoteProducts.filter((p) => !deletedProdIds.has(p.id));
+            result.products = filteredProds;
+            localStorage.setItem(STORAGE_KEYS.PRODUCTS, JSON.stringify(filteredProds));
           }
         }
       } catch (e) {
@@ -843,8 +904,9 @@ export const StorageService = {
         if (catalogSnap && catalogSnap.exists()) {
           const remoteProducts = catalogSnap.data()?.items as Product[];
           if (Array.isArray(remoteProducts) && remoteProducts.length > 0) {
-            result.products = remoteProducts;
-            localStorage.setItem(STORAGE_KEYS.PRODUCTS, JSON.stringify(remoteProducts));
+            const filteredProds = remoteProducts.filter((p) => !deletedProdIds.has(p.id));
+            result.products = filteredProds;
+            localStorage.setItem(STORAGE_KEYS.PRODUCTS, JSON.stringify(filteredProds));
           }
         }
       }
@@ -871,5 +933,115 @@ export const StorageService = {
     } else {
       localStorage.removeItem(STORAGE_KEYS.ADMIN_AUTH);
     }
+  },
+
+  // ==========================================
+  // USER MANAGEMENT (Super Admin, Admin, Staff)
+  // ==========================================
+  getUsers(): AppUser[] {
+    try {
+      const stored = localStorage.getItem(STORAGE_KEYS.USERS);
+      if (stored) {
+        const parsed = JSON.parse(stored);
+        if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+      }
+    } catch (e) {
+      console.error('Error reading users from storage:', e);
+    }
+    const defaults = this.getDefaultUsers();
+    this.saveUsers(defaults);
+    return defaults;
+  },
+
+  getDefaultUsers(): AppUser[] {
+    return [
+      {
+        id: 'usr-master-admin',
+        name: 'Daniyal Qasmi',
+        email: 'admin@emeraldhaya.com',
+        role: 'Super Admin',
+        isActive: true,
+        createdAt: '2026-01-01T00:00:00.000Z',
+        lastLogin: new Date().toISOString()
+      },
+      {
+        id: 'usr-store-manager',
+        name: 'Atelier Operations Manager',
+        email: 'manager@emeraldhaya.com',
+        role: 'Admin',
+        isActive: true,
+        createdAt: '2026-01-15T00:00:00.000Z',
+        lastLogin: new Date().toISOString()
+      },
+      {
+        id: 'usr-client-concierge',
+        name: 'Client Concierge & Stylist',
+        email: 'staff@emeraldhaya.com',
+        role: 'Staff',
+        isActive: true,
+        createdAt: '2026-02-01T00:00:00.000Z',
+        lastLogin: new Date().toISOString()
+      }
+    ];
+  },
+
+  saveUsers(users: AppUser[]): void {
+    try {
+      localStorage.setItem(STORAGE_KEYS.USERS, JSON.stringify(users));
+      const firestore = db;
+      if (firestore) {
+        const cleanUsers = users.map((u) => cleanFirestoreData(u));
+        setDoc(
+          doc(firestore, 'content', 'staff_users'),
+          cleanFirestoreData({
+            users: cleanUsers,
+            updatedAt: new Date().toISOString()
+          }),
+          { merge: true }
+        ).catch(() => {});
+        cleanUsers.forEach((u) => {
+          setDoc(doc(firestore, 'users', u.id), u, { merge: true }).catch(() => {});
+        });
+      }
+    } catch (e) {
+      console.error('Error saving users:', e);
+    }
+  },
+
+  addUser(userData: Omit<AppUser, 'id' | 'createdAt'>): AppUser {
+    const users = this.getUsers();
+    const newUser: AppUser = {
+      ...userData,
+      id: `usr-${Date.now()}`,
+      createdAt: new Date().toISOString()
+    };
+    const updated = [newUser, ...users];
+    this.saveUsers(updated);
+    return newUser;
+  },
+
+  updateUser(id: string, updates: Partial<AppUser>): AppUser[] {
+    const users = this.getUsers();
+    const updated = users.map((u) => (u.id === id ? { ...u, ...updates } : u));
+    this.saveUsers(updated);
+    return updated;
+  },
+
+  deleteUser(id: string): AppUser[] {
+    const users = this.getUsers();
+    const updated = users.filter((u) => u.id !== id);
+    this.saveUsers(updated);
+    const firestore = db;
+    if (firestore) {
+      deleteDoc(doc(firestore, 'users', id)).catch(() => {});
+    }
+    return updated;
+  },
+
+  toggleUserStatus(id: string): AppUser[] {
+    const users = this.getUsers();
+    const updated = users.map((u) => (u.id === id ? { ...u, isActive: !u.isActive } : u));
+    this.saveUsers(updated);
+    return updated;
   }
 };

@@ -14,10 +14,10 @@ export const ProtectedAdminRoute: React.FC<ProtectedAdminRouteProps> = ({ childr
   if (loading) {
     return (
       <div className="w-full min-h-screen bg-[#111111] flex flex-col items-center justify-center p-6 text-white">
-        <div className="flex flex-col items-center gap-4 p-8 bg-neutral-900 border border-[#D4AF37]/30 rounded shadow-2xl max-w-sm text-center">
-          <Loader2 className="w-8 h-8 text-[#D4AF37] animate-spin" />
+        <div className="flex flex-col items-center gap-4 p-8 bg-neutral-900 border border-[#DFB76C]/30 rounded shadow-2xl max-w-sm text-center">
+          <Loader2 className="w-8 h-8 text-[#DFB76C] animate-spin" />
           <div>
-            <h3 className="font-serif text-lg text-[#FDFBF7] tracking-wide">
+            <h3 className="font-serif text-lg text-[#FBF9F5] tracking-wide">
               Verifying Atelier Credentials
             </h3>
             <p className="text-xs text-neutral-400 mt-1 font-mono">
@@ -41,7 +41,7 @@ export const ProtectedAdminRoute: React.FC<ProtectedAdminRouteProps> = ({ childr
             Access Denied
           </h2>
           <p className="text-xs text-neutral-300 leading-relaxed mb-6">
-            The account <span className="text-rose-300 font-mono font-semibold">{firebaseUser.email}</span> does not have administrator privileges. Only users with role <span className="font-mono text-[#D4AF37] font-bold">"admin"</span> can enter the restricted atelier console.
+            The account <span className="text-rose-300 font-mono font-semibold">{firebaseUser.email}</span> does not have administrator privileges. Only users with role <span className="font-mono text-[#DFB76C] font-bold">"admin"</span> can enter the restricted atelier console.
           </p>
           <AdminLogin defaultError="Access Denied: This account lacks administrator rights." />
         </div>

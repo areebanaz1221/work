@@ -36,59 +36,62 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
     e.stopPropagation();
     const cleanNum = settings.whatsappNumber.replace(/[^0-9]/g, '');
     const message = encodeURIComponent(
-      `Salaam Emerald Haya! I am interested in ordering the *${product.name}* (SKU: ${product.sku}, Price: ${formatPrice(product.price)}). Could you please verify availability in my size?`
+      `Hello Emerald Haya Concierge! I am interested in ordering the *${product.name}* (SKU: ${product.sku}, Price: ${formatPrice(product.price)}). Could you please verify availability in my size?`
     );
     window.open(`https://wa.me/${cleanNum}?text=${message}`, '_blank');
   };
 
   return (
     <div 
-      className="group relative flex flex-col bg-white border border-[#002814]/10 rounded-sm overflow-hidden transition-all duration-300 hover:shadow-lg hover:-translate-y-0.5 cursor-pointer"
+      className="group relative flex flex-col bg-white border border-neutral-200/80 hover:border-[#DFB76C] rounded-md overflow-hidden luxury-card cursor-pointer"
       onClick={() => navigateTo('product', product.id)}
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
     >
       {/* Visual Image Container (65%-75% of card height) */}
-      <div className="relative aspect-[3/4] w-full bg-[#F8F6F0] overflow-hidden">
+      <div className="relative aspect-[3/4] w-full bg-[#F5F2EB] overflow-hidden">
         {!imageError ? (
           <img
             src={currentImage}
             alt={product.name}
-            className="w-full h-full object-cover object-top transition-transform duration-700 group-hover:scale-105"
+            className="w-full h-full object-cover object-top transition-transform duration-700 ease-out group-hover:scale-108"
             referrerPolicy="no-referrer"
             onError={() => setImageError(true)}
             loading="lazy"
           />
         ) : (
-          <div className="w-full h-full flex flex-col items-center justify-center bg-gradient-to-b from-[#F8F6F0] to-[#EAE6DD] text-neutral-400 p-4 text-center">
-            <span className="font-serif text-lg text-[#002814] font-bold">Emerald Haya</span>
-            <span className="text-xs uppercase tracking-widest text-[#D4AF37] mt-1">Haute Couture</span>
+          <div className="w-full h-full flex flex-col items-center justify-center bg-gradient-to-b from-[#FBF9F5] to-[#EAE6DD] text-neutral-400 p-4 text-center">
+            <span className="font-serif text-lg text-[#042918] font-bold">Emerald Haya</span>
+            <span className="text-xs uppercase tracking-widest text-[#DFB76C] mt-1">Haute Couture</span>
           </div>
         )}
 
+        {/* Ambient Gradient on Hover for high contrast */}
+        <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none" />
+
         {/* Single Subtle Promotional Tag */}
         {product.isComboDeal ? (
-          <span className="absolute top-3 left-3 bg-[#D4AF37] text-neutral-950 text-[10px] sm:text-[11px] font-bold tracking-wider px-2 py-0.5 uppercase shadow-md flex items-center gap-1">
-            <span>★ 3-Piece Bundle Deal</span>
+          <span className="absolute top-3 left-3 bg-[#DFB76C] text-[#042918] text-[10px] sm:text-[11px] font-bold tracking-wider px-2.5 py-0.5 uppercase shadow-md flex items-center gap-1 rounded-xs">
+            <span>★ 3-Piece Bundle</span>
           </span>
         ) : product.category === 'Stoles & Sheilas' ? (
-          <span className="absolute top-3 left-3 bg-[#002814] text-white text-[10px] sm:text-[11px] font-semibold tracking-wider px-2 py-0.5 uppercase">
+          <span className="absolute top-3 left-3 bg-[#042918] text-[#F5E5BE] text-[10px] sm:text-[11px] font-semibold tracking-wider px-2.5 py-0.5 uppercase shadow-sm rounded-xs border border-[#DFB76C]/40">
             Luxury Stole
           </span>
         ) : product.category === 'Magnetic Pins & Brooches' ? (
-          <span className="absolute top-3 left-3 bg-[#001A0D] text-[#D4AF37] text-[10px] sm:text-[11px] font-semibold tracking-wider px-2 py-0.5 uppercase border border-[#D4AF37]/40">
+          <span className="absolute top-3 left-3 bg-[#021C10] text-[#DFB76C] text-[10px] sm:text-[11px] font-semibold tracking-wider px-2.5 py-0.5 uppercase border border-[#DFB76C]/50 shadow-sm rounded-xs">
             No-Snag Pin
           </span>
         ) : product.discount ? (
-          <span className="absolute top-3 left-3 bg-[#002814] text-white text-[11px] font-semibold tracking-wider px-2 py-0.5 uppercase">
+          <span className="absolute top-3 left-3 bg-[#042918] text-[#DFB76C] text-[11px] font-bold tracking-wider px-2.5 py-0.5 uppercase shadow-sm rounded-xs border border-[#DFB76C]/50">
             {product.discount}% OFF
           </span>
         ) : product.isNewArrival ? (
-          <span className="absolute top-3 left-3 bg-[#111111] text-[#D4AF37] text-[11px] font-semibold tracking-wider px-2 py-0.5 uppercase">
+          <span className="absolute top-3 left-3 bg-[#021C10] text-[#DFB76C] text-[11px] font-semibold tracking-wider px-2.5 py-0.5 uppercase shadow-sm rounded-xs border border-[#DFB76C]/30">
             New Edition
           </span>
         ) : product.isBestSeller ? (
-          <span className="absolute top-3 left-3 bg-[#001A0D] text-[#F8F6F0] text-[11px] font-semibold tracking-wider px-2 py-0.5 uppercase">
+          <span className="absolute top-3 left-3 bg-[#042918] text-[#FBF9F5] text-[11px] font-semibold tracking-wider px-2.5 py-0.5 uppercase shadow-sm rounded-xs border border-[#DFB76C]/40">
             Atelier Best Seller
           </span>
         ) : null}
@@ -99,24 +102,24 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
             e.stopPropagation();
             toggleWishlist(product.id);
           }}
-          className={`absolute top-3 right-3 p-2 rounded-full transition-colors shadow-sm ${
+          className={`absolute top-3 right-3 p-2 rounded-full transition-all duration-300 shadow-md cursor-pointer ${
             isFavorited 
-              ? 'bg-white text-rose-600' 
-              : 'bg-white/80 backdrop-blur-sm text-neutral-700 hover:text-black hover:bg-white'
+              ? 'bg-white text-rose-600 scale-110' 
+              : 'bg-white/85 backdrop-blur-md text-neutral-700 hover:text-black hover:bg-white hover:scale-110'
           }`}
           aria-label={isFavorited ? 'Remove from wishlist' : 'Save to wishlist'}
         >
-          <Heart className={`w-4 h-4 ${isFavorited ? 'fill-rose-600' : ''}`} />
+          <Heart className={`w-3.5 h-3.5 sm:w-4 sm:h-4 ${isFavorited ? 'fill-rose-600' : ''}`} />
         </button>
 
         {/* Quick Action Overlay on Desktop Hover */}
-        <div className="absolute inset-x-2 bottom-3 hidden sm:flex items-center justify-center gap-2 translate-y-2 opacity-0 group-hover:translate-y-0 group-hover:opacity-100 transition-all duration-300 z-10">
+        <div className="absolute inset-x-3 bottom-3 hidden sm:flex items-center justify-center gap-2 translate-y-2 opacity-0 group-hover:translate-y-0 group-hover:opacity-100 transition-all duration-300 z-10">
           <button
             onClick={(e) => {
               e.stopPropagation();
               setQuickViewProduct(product);
             }}
-            className="flex-1 py-2 px-3 bg-white/95 backdrop-blur-sm hover:bg-[#002814] hover:text-white text-neutral-900 text-xs font-medium tracking-wide uppercase transition-colors rounded-sm shadow flex items-center justify-center gap-1.5"
+            className="flex-1 py-2 px-3 bg-white/95 backdrop-blur-md hover:bg-[#042918] hover:text-[#DFB76C] text-neutral-900 text-xs font-semibold tracking-wide uppercase transition-all duration-200 rounded-xs shadow-lg flex items-center justify-center gap-1.5 border border-white/50 cursor-pointer"
           >
             <Eye className="w-3.5 h-3.5" />
             <span>Quick View</span>
@@ -124,7 +127,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
 
           <button
             onClick={handleQuickAdd}
-            className="p-2 bg-white/95 backdrop-blur-sm hover:bg-[#002814] hover:text-white text-neutral-900 transition-colors rounded-sm shadow"
+            className="p-2 bg-white/95 backdrop-blur-md hover:bg-[#042918] hover:text-[#DFB76C] text-neutral-900 transition-all duration-200 rounded-xs shadow-lg border border-white/50 cursor-pointer"
             title="Quick Add to Bag"
           >
             <ShoppingBag className="w-4 h-4" />
@@ -132,10 +135,10 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
 
           <button
             onClick={handleWhatsAppInquiry}
-            className="p-2 bg-[#002814] hover:bg-[#001A0D] text-white transition-colors rounded-sm shadow"
+            className="p-2 bg-[#042918] hover:bg-[#063A22] text-[#DFB76C] transition-all duration-200 rounded-xs shadow-lg border border-[#DFB76C]/40 cursor-pointer"
             title="Inquire via WhatsApp"
           >
-            <Phone className="w-4 h-4 text-[#D4AF37]" />
+            <Phone className="w-4 h-4 text-[#DFB76C]" />
           </button>
         </div>
       </div>
@@ -145,22 +148,22 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
         <div>
           {/* Category & Material in clean unboxed metadata */}
           <div className="flex items-center justify-between text-[10px] sm:text-[11px] text-neutral-500 uppercase tracking-wider mb-1">
-            <span className="text-[#002814] font-semibold truncate max-w-[70%]">{product.category}</span>
+            <span className="text-[#042918] font-semibold truncate max-w-[70%]">{product.category}</span>
             <span className="truncate">{product.material.split(' ')[0]}</span>
           </div>
 
           {/* Product Name */}
-          <h3 className="font-serif text-[15px] sm:text-[17px] font-semibold text-[#111111] leading-snug line-clamp-1 group-hover:text-[#002814] transition-colors">
+          <h3 className="font-serif text-[15px] sm:text-[17px] font-semibold text-[#111111] leading-snug line-clamp-1 group-hover:text-[#042918] transition-colors">
             {product.name}
           </h3>
 
           {/* Subtle Rating line */}
           <div className="flex items-center gap-1 mt-1 text-[11px] sm:text-xs text-neutral-500">
-            <div className="flex text-[#D4AF37]">
+            <div className="flex text-[#DFB76C]">
               {[...Array(5)].map((_, i) => (
                 <Star
                   key={i}
-                  className={`w-2.5 sm:w-3 h-2.5 sm:h-3 ${i < Math.floor(product.rating) ? 'fill-[#D4AF37]' : 'text-neutral-300'}`}
+                  className={`w-2.5 sm:w-3 h-2.5 sm:h-3 ${i < Math.floor(product.rating) ? 'fill-[#DFB76C]' : 'text-neutral-300'}`}
                 />
               ))}
             </div>
@@ -193,17 +196,17 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
                 e.stopPropagation();
                 setQuickViewProduct(product);
               }}
-              className="flex-1 py-1.5 px-2 bg-[#F8F6F0] hover:bg-[#002814] hover:text-white text-neutral-800 text-[10px] font-semibold uppercase tracking-wider rounded text-center transition-colors flex items-center justify-center gap-1"
+              className="flex-1 py-1.5 px-2 bg-[#FBF9F5] hover:bg-[#042918] hover:text-[#DFB76C] text-neutral-800 text-[10px] font-semibold uppercase tracking-wider rounded text-center transition-colors flex items-center justify-center gap-1"
             >
               <Eye className="w-3 h-3" />
               <span>Quick View</span>
             </button>
             <button
               onClick={handleWhatsAppInquiry}
-              className="p-1.5 bg-[#002814] text-white rounded"
+              className="p-1.5 bg-[#042918] text-white rounded"
               title="WhatsApp inquiry"
             >
-              <Phone className="w-3 h-3 text-[#D4AF37]" />
+              <Phone className="w-3 h-3 text-[#DFB76C]" />
             </button>
           </div>
         </div>

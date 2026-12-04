@@ -21,7 +21,7 @@ export const SizeGuideModal: React.FC<SizeGuideModalProps> = ({ isOpen, onClose 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
       <div 
-        className="relative w-full max-w-2xl bg-white border border-[#D4AF37]/40 shadow-2xl rounded-sm p-6 sm:p-8 max-h-[90vh] overflow-y-auto"
+        className="relative w-full max-w-2xl bg-white border border-[#DFB76C]/40 shadow-2xl rounded-sm p-6 sm:p-8 max-h-[90vh] overflow-y-auto"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Close Button */}
@@ -35,7 +35,7 @@ export const SizeGuideModal: React.FC<SizeGuideModalProps> = ({ isOpen, onClose 
 
         {/* Header */}
         <div className="flex items-center gap-3 mb-2">
-          <Ruler className="w-6 h-6 text-[#002814]" />
+          <Ruler className="w-6 h-6 text-[#042918]" />
           <h2 className="font-serif text-2xl font-bold text-[#111111]">Emerald Haya Abaya Sizing Guide</h2>
         </div>
         <p className="text-xs text-neutral-600 mb-6">
@@ -46,7 +46,7 @@ export const SizeGuideModal: React.FC<SizeGuideModalProps> = ({ isOpen, onClose 
         {/* Table */}
         <div className="overflow-x-auto border border-neutral-200 rounded">
           <table className="w-full text-left text-xs">
-            <thead className="bg-[#001A0D] text-[#D4AF37] uppercase tracking-wider font-semibold">
+            <thead className="bg-[#02180E] text-[#DFB76C] uppercase tracking-wider font-semibold">
               <tr>
                 <th className="py-3 px-3">Size</th>
                 <th className="py-3 px-3">Recommended Height</th>
@@ -57,8 +57,8 @@ export const SizeGuideModal: React.FC<SizeGuideModalProps> = ({ isOpen, onClose 
             </thead>
             <tbody className="divide-y divide-neutral-200">
               {sizeTable.map((row, idx) => (
-                <tr key={row.size} className={idx % 2 === 0 ? 'bg-white' : 'bg-[#FDFBF7]'}>
-                  <td className="py-2.5 px-3 font-bold text-[#002814] font-mono">{row.size}</td>
+                <tr key={row.size} className={idx % 2 === 0 ? 'bg-white' : 'bg-[#FBF9F5]'}>
+                  <td className="py-2.5 px-3 font-bold text-[#042918] font-mono">{row.size}</td>
                   <td className="py-2.5 px-3 font-medium text-neutral-800">{row.height}</td>
                   <td className="py-2.5 px-3 text-neutral-600 font-mono tabular-nums">{row.lengthIn}</td>
                   <td className="py-2.5 px-3 text-neutral-600 font-mono tabular-nums">{row.bustIn}</td>
@@ -72,11 +72,11 @@ export const SizeGuideModal: React.FC<SizeGuideModalProps> = ({ isOpen, onClose 
         {/* Advice Points */}
         <div className="mt-6 pt-4 border-t border-neutral-200 space-y-2 text-xs text-neutral-600">
           <div className="flex items-start gap-2">
-            <CheckCircle2 className="w-4 h-4 text-[#002814] shrink-0 mt-0.5" />
+            <CheckCircle2 className="w-4 h-4 text-[#042918] shrink-0 mt-0.5" />
             <span><strong>Bespoke Tailoring:</strong> Need a custom length or altered sleeves? Mention your exact height and shoulder width in Order Notes or on WhatsApp.</span>
           </div>
           <div className="flex items-start gap-2">
-            <CheckCircle2 className="w-4 h-4 text-[#002814] shrink-0 mt-0.5" />
+            <CheckCircle2 className="w-4 h-4 text-[#042918] shrink-0 mt-0.5" />
             <span><strong>Modest Cut:</strong> Our pieces are cut with a generous A-line silhouette to guarantee graceful modesty and comfortable movement.</span>
           </div>
         </div>
@@ -84,7 +84,7 @@ export const SizeGuideModal: React.FC<SizeGuideModalProps> = ({ isOpen, onClose 
         <div className="mt-6 text-center">
           <button
             onClick={onClose}
-            className="w-full sm:w-auto px-8 py-2.5 bg-[#002814] hover:bg-[#001A0D] text-white text-xs font-semibold tracking-wider uppercase rounded-sm transition-colors"
+            className="w-full sm:w-auto px-8 py-2.5 bg-[#042918] hover:bg-[#02180E] text-white text-xs font-semibold tracking-wider uppercase rounded-sm transition-colors"
           >
             Understood
           </button>

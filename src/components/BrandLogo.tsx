@@ -30,7 +30,7 @@ export const BrandLogo: React.FC<BrandLogoProps> = ({
   // Dimension scaling keeping exact natural aspect ratio without pixelation or stretching
   const sizeConfig = {
     sm: { imgClass: 'h-8 sm:h-9 max-h-9 max-w-[150px] w-auto', textClass: 'text-sm' },
-    md: { imgClass: 'h-10 sm:h-12 max-h-12 max-w-[220px] w-auto', textClass: 'text-base' },
+    md: { imgClass: 'h-11 sm:h-12 max-h-12 max-w-[220px] w-auto', textClass: 'text-base' },
     lg: { imgClass: 'h-14 sm:h-16 max-h-16 max-w-[280px] w-auto', textClass: 'text-xl' },
     xl: { imgClass: 'h-20 sm:h-24 max-h-24 max-w-[360px] w-auto', textClass: 'text-2xl' }
   }[size];
@@ -51,7 +51,7 @@ export const BrandLogo: React.FC<BrandLogoProps> = ({
         onError={() => {
           if (!imageError) setImageError(true);
         }}
-        className={`${sizeConfig.imgClass} object-contain transition-transform duration-200 hover:scale-[1.01] drop-shadow-xs`}
+        className={`${sizeConfig.imgClass} object-contain transition-transform duration-200 hover:scale-[1.03] filter drop-shadow-[0_2px_10px_rgba(223,183,108,0.5)]`}
         style={{
           imageRendering: '-webkit-optimize-contrast',
           transform: 'translateZ(0)',
@@ -60,7 +60,7 @@ export const BrandLogo: React.FC<BrandLogoProps> = ({
         }}
       />
       {showText && (
-        <span className={`ml-2.5 font-serif tracking-widest font-bold text-[#002814] ${sizeConfig.textClass}`}>
+        <span className={`ml-2.5 font-serif tracking-widest font-bold text-[#042918] ${sizeConfig.textClass}`}>
           {brandName}
         </span>
       )}

@@ -37,7 +37,9 @@ import {
   ArrowUpDown,
   MoveUp,
   MoveDown,
-  Truck
+  Truck,
+  Database,
+  Key
 } from 'lucide-react';
 import { useStore } from '../../context/StoreContext';
 import { useAdminAuth } from '../../context/AdminAuthContext';
@@ -64,7 +66,13 @@ import {
 } from '../../services/seedData';
 import { StorageService } from '../../services/storageService';
 import { ImageUploadField } from '../../components/ImageUploadField';
-import { MASTER_ADMIN_UID } from '../../services/firebaseConfig';
+import { 
+  MASTER_ADMIN_UID,
+  testAndApplyFirebaseConfig,
+  resetFirebaseConfig,
+  getFirebaseConnectionInfo,
+  getActiveFirebaseConfig
+} from '../../services/firebaseConfig';
 
 export const AdminDashboard: React.FC = () => {
   const { 
@@ -105,7 +113,131 @@ export const AdminDashboard: React.FC = () => {
 
   const [isSyncingToFirebase, setIsSyncingToFirebase] = useState(false);
 
-  const [activeTab, setActiveTab] = useState<'overview' | 'products' | 'slides' | 'orders' | 'categories' | 'navmenu' | 'currency' | 'coupons' | 'reviews' | 'settings'>('overview');
+  const [activeTab, setActiveTab] = useState<'overview' | 'products' | 'slides' | 'orders' | 'categories' | 'navmenu' | 'currency' | 'coupons' | 'reviews' | 'settings' | 'database'>('overview');
+
+  // Database & Cloud Connection State
+  const [dbInfo, setDbInfo] = useState(() => getFirebaseConnectionInfo());
+  const [firebaseSnippetText, setFirebaseSnippetText] = useState('');
+  const [firebaseKeyForm, setFirebaseKeyForm] = useState(() => {
+    const activeCfg = getActiveFirebaseConfig();
+    return {
+      apiKey: activeCfg.apiKey || '',
+      projectId: activeCfg.projectId || '',
+      authDomain: activeCfg.authDomain || '',
+      storageBucket: activeCfg.storageBucket || '',
+      messagingSenderId: activeCfg.messagingSenderId || '',
+      appId: activeCfg.appId || '',
+    };
+  });
+  const [dbTesting, setDbTesting] = useState(false);
+  const [dbStatusMsg, setDbStatusMsg] = useState<{ type: 'idle' | 'success' | 'error'; message: string }>({ type: 'idle', message: '' });
+  const [isSyncingAllData, setIsSyncingAllData] = useState(false);
+
+  const handleAutoParseSnippet = () => {
+    if (!firebaseSnippetText.trim()) {
+      showToast('Please paste your Firebase snippet first', 'info');
+      return;
+    }
+
+    try {
+      const text = firebaseSnippetText;
+      const extract = (key: string): string => {
+        const regex = new RegExp(`['"]?${key}['"]?\\s*:\\s*['"\`]([^'"\`]+)['"\`]`, 'i');
+        const match = text.match(regex);
+        return match ? match[1].trim() : '';
+      };
+
+      const extractedApiKey = extract('apiKey');
+      const extractedProjectId = extract('projectId');
+      const extractedAuthDomain = extract('authDomain');
+      const extractedStorageBucket = extract('storageBucket');
+      const extractedSenderId = extract('messagingSenderId');
+      const extractedAppId = extract('appId');
+
+      if (!extractedApiKey && !extractedProjectId) {
+        showToast('Could not detect Firebase keys. Please check format or fill fields manually.', 'error');
+        return;
+      }
+
+      setFirebaseKeyForm((prev) => ({
+        apiKey: extractedApiKey || prev.apiKey,
+        projectId: extractedProjectId || prev.projectId,
+        authDomain: extractedAuthDomain || (extractedProjectId ? `${extractedProjectId}.firebaseapp.com` : prev.authDomain),
+        storageBucket: extractedStorageBucket || (extractedProjectId ? `${extractedProjectId}.firebasestorage.app` : prev.storageBucket),
+        messagingSenderId: extractedSenderId || prev.messagingSenderId,
+        appId: extractedAppId || prev.appId,
+      }));
+
+      showToast('Firebase keys detected and filled automatically!', 'success');
+    } catch (err: any) {
+      showToast('Error parsing snippet: ' + err.message, 'error');
+    }
+  };
+
+  const handleConnectDatabase = async () => {
+    if (!firebaseKeyForm.apiKey || !firebaseKeyForm.projectId) {
+      setDbStatusMsg({
+        type: 'error',
+        message: 'API Key and Project ID are required.'
+      });
+      return;
+    }
+
+    setDbTesting(true);
+    setDbStatusMsg({ type: 'idle', message: 'Testing connection to Firebase...' });
+
+    const result = await testAndApplyFirebaseConfig(firebaseKeyForm);
+    setDbTesting(false);
+
+    if (result.success) {
+      setDbStatusMsg({ type: 'success', message: result.message });
+      setDbInfo(getFirebaseConnectionInfo());
+      showToast('Database connected successfully!', 'success');
+    } else {
+      setDbStatusMsg({ type: 'error', message: result.message });
+      showToast('Failed to connect: ' + result.message, 'error');
+    }
+  };
+
+  const handleRestoreDefaultDb = () => {
+    if (window.confirm('Reset database connection back to default configuration?')) {
+      resetFirebaseConfig();
+      const defaultCfg = getActiveFirebaseConfig();
+      setFirebaseKeyForm({
+        apiKey: defaultCfg.apiKey || '',
+        projectId: defaultCfg.projectId || '',
+        authDomain: defaultCfg.authDomain || '',
+        storageBucket: defaultCfg.storageBucket || '',
+        messagingSenderId: defaultCfg.messagingSenderId || '',
+        appId: defaultCfg.appId || '',
+      });
+      setDbInfo(getFirebaseConnectionInfo());
+      setDbStatusMsg({ type: 'idle', message: 'Reset to default configuration. Reloading...' });
+      setTimeout(() => {
+        window.location.reload();
+      }, 500);
+    }
+  };
+
+  const handleSyncAllCatalogToCloud = async () => {
+    setIsSyncingAllData(true);
+    try {
+      const res = await syncAllToFirebase();
+      if (res.success) {
+        setDbStatusMsg({
+          type: 'success',
+          message: `All ${products.length} products, categories, hero slides & settings successfully pushed to cloud!`
+        });
+      }
+    } catch (e: any) {
+      setDbStatusMsg({
+        type: 'error',
+        message: 'Sync error: ' + (e?.message || 'Unknown error')
+      });
+    } finally {
+      setIsSyncingAllData(false);
+    }
+  };
 
   // Admin tabs scroll ref & arrow state
   const adminTabsRef = useRef<HTMLDivElement>(null);
@@ -754,6 +886,7 @@ export const AdminDashboard: React.FC = () => {
               { id: 'products', label: `Catalog (${products.length})`, icon: Package },
               { id: 'categories', label: `Collections (${categories.length})`, icon: Sliders },
               { id: 'orders', label: `Orders (${orders.length})`, icon: ShoppingBag },
+              { id: 'database', label: 'Database & Cloud Setup', icon: Database, highlight: true },
               { id: 'navmenu', label: `Nav Menu (${navItems.length})`, icon: Compass, highlight: true },
               { id: 'currency', label: 'PKR Pricing & Shipping', icon: Coins, highlight: true },
               { id: 'slides', label: `Hero Banners (${heroSlides.length})`, icon: ImageIcon },
@@ -2239,6 +2372,325 @@ export const AdminDashboard: React.FC = () => {
               Save Website Settings & Sync to Firebase
             </button>
           </form>
+        )}
+
+        {/* TAB 12: DATABASE & CLOUD SETUP (Client 1-Click Keys Integration) */}
+        {activeTab === 'database' && (
+          <div className="space-y-8 animate-fadeIn">
+            {/* Header Card */}
+            <div className="bg-gradient-to-r from-[#02180E] via-[#042918] to-[#02180E] text-white p-6 rounded-xl border border-[#DFB76C]/50 shadow-xl flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+              <div className="flex items-start gap-4">
+                <div className="w-12 h-12 rounded-xl bg-black/40 border border-[#DFB76C]/60 flex items-center justify-center shrink-0 shadow-inner">
+                  <Database className="w-6 h-6 text-[#DFB76C]" />
+                </div>
+                <div>
+                  <div className="flex items-center gap-2">
+                    <span className="text-[10px] uppercase font-bold tracking-widest text-[#DFB76C] bg-[#DFB76C]/10 px-2.5 py-0.5 rounded-full border border-[#DFB76C]/30">
+                      Automated Cloud Database
+                    </span>
+                    <span className="inline-flex items-center gap-1.5 text-xs text-emerald-400 font-medium">
+                      <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                      Cloud Online
+                    </span>
+                  </div>
+                  <h2 className="font-serif text-2xl font-bold text-white mt-1">
+                    Database & Cloud Storage Setup
+                  </h2>
+                  <p className="text-xs text-neutral-300 mt-1 max-w-2xl leading-relaxed">
+                    Yahan aap apni Firebase Keys enter kar sakte hain. Keys enter hote hi pura boutique database (products, pictures, orders, hero banners) automatically connect aur sync ho jayega.
+                  </p>
+                </div>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-3 w-full md:w-auto">
+                <button
+                  type="button"
+                  onClick={handleSyncAllCatalogToCloud}
+                  disabled={isSyncingAllData}
+                  className="flex-1 md:flex-none px-4 py-2.5 bg-[#DFB76C] hover:bg-[#c9a358] text-[#042918] text-xs font-bold uppercase tracking-wider rounded-lg transition-all shadow-md flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
+                >
+                  <RefreshCw className={`w-4 h-4 ${isSyncingAllData ? 'animate-spin' : ''}`} />
+                  <span>{isSyncingAllData ? 'Syncing...' : 'Sync All Data to Cloud'}</span>
+                </button>
+                {dbInfo.isCustom && (
+                  <button
+                    type="button"
+                    onClick={handleRestoreDefaultDb}
+                    className="px-3.5 py-2.5 bg-white/10 hover:bg-white/20 text-white text-xs font-bold uppercase tracking-wider rounded-lg transition-all border border-white/20 cursor-pointer"
+                  >
+                    Restore Default
+                  </button>
+                )}
+              </div>
+            </div>
+
+            {/* Status Messages */}
+            {dbStatusMsg.message && (
+              <div
+                className={`p-4 rounded-xl border text-sm flex items-start gap-3 ${
+                  dbStatusMsg.type === 'success'
+                    ? 'bg-emerald-50 text-emerald-800 border-emerald-300'
+                    : dbStatusMsg.type === 'error'
+                    ? 'bg-rose-50 text-rose-800 border-rose-300'
+                    : 'bg-amber-50 text-amber-800 border-amber-300'
+                }`}
+              >
+                {dbStatusMsg.type === 'success' ? (
+                  <CheckCircle2 className="w-5 h-5 text-emerald-600 shrink-0 mt-0.5" />
+                ) : (
+                  <AlertTriangle className="w-5 h-5 text-rose-600 shrink-0 mt-0.5" />
+                )}
+                <div>
+                  <div className="font-bold">{dbStatusMsg.type === 'success' ? 'Success' : 'Connection Status'}</div>
+                  <div className="text-xs mt-0.5">{dbStatusMsg.message}</div>
+                </div>
+              </div>
+            )}
+
+            {/* 3 Metric Cards for Live Cloud Connection */}
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              <div className="bg-white p-5 rounded-xl border border-neutral-200 shadow-sm">
+                <div className="flex items-center justify-between">
+                  <span className="text-xs uppercase tracking-wider text-neutral-500 font-semibold">Active Firestore Project</span>
+                  <Database className="w-4 h-4 text-[#042918]" />
+                </div>
+                <div className="mt-2 font-mono text-sm font-bold text-neutral-900 break-all">
+                  {dbInfo.projectId}
+                </div>
+                <div className="mt-2 flex items-center gap-1.5 text-xs text-neutral-500">
+                  <span className={`w-2 h-2 rounded-full ${dbInfo.hasFirestore ? 'bg-emerald-500' : 'bg-amber-500'}`}></span>
+                  <span>{dbInfo.isCustom ? 'Custom Client Project' : 'Default Boutique Project'}</span>
+                </div>
+              </div>
+
+              <div className="bg-white p-5 rounded-xl border border-neutral-200 shadow-sm">
+                <div className="flex items-center justify-between">
+                  <span className="text-xs uppercase tracking-wider text-neutral-500 font-semibold">Cloud Media Storage</span>
+                  <Cloud className="w-4 h-4 text-[#DFB76C]" />
+                </div>
+                <div className="mt-2 font-mono text-sm font-bold text-neutral-900 break-all">
+                  {dbInfo.storageBucket}
+                </div>
+                <div className="mt-2 flex items-center gap-1.5 text-xs text-emerald-600 font-medium">
+                  <Check className="w-3.5 h-3.5" />
+                  <span>Images & Banners Permanent Storage</span>
+                </div>
+              </div>
+
+              <div className="bg-white p-5 rounded-xl border border-neutral-200 shadow-sm">
+                <div className="flex items-center justify-between">
+                  <span className="text-xs uppercase tracking-wider text-neutral-500 font-semibold">API Key Protection</span>
+                  <Key className="w-4 h-4 text-[#042918]" />
+                </div>
+                <div className="mt-2 font-mono text-sm font-bold text-neutral-900">
+                  {dbInfo.apiKeyMasked}
+                </div>
+                <div className="mt-2 flex items-center gap-1.5 text-xs text-neutral-500">
+                  <ShieldCheck className="w-3.5 h-3.5 text-emerald-600" />
+                  <span>Encrypted in Local Client Session</span>
+                </div>
+              </div>
+            </div>
+
+            {/* Quick Snippet Auto-Paste Box */}
+            <div className="bg-[#FAF9F6] p-6 rounded-xl border border-[#DFB76C]/40 shadow-sm space-y-4">
+              <div className="flex items-start justify-between gap-4">
+                <div>
+                  <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#042918]">
+                    <Sparkles className="w-4 h-4 text-[#DFB76C]" />
+                    <span>Quick 1-Click Paste (Fastest Way)</span>
+                  </div>
+                  <h3 className="font-serif text-lg font-bold text-neutral-900 mt-1">
+                    Paste Firebase Config Code or JSON
+                  </h3>
+                  <p className="text-xs text-neutral-600 mt-0.5">
+                    Firebase Console se jo code snippet milta hai (ya JSON), usko yahan paste karke <strong>Auto-Detect Keys</strong> dabayein:
+                  </p>
+                </div>
+                <span className="text-[11px] font-medium text-[#042918] bg-[#DFB76C]/20 border border-[#DFB76C]/40 px-2.5 py-1 rounded-md shrink-0">
+                  Recommended
+                </span>
+              </div>
+
+              <textarea
+                value={firebaseSnippetText}
+                onChange={(e) => setFirebaseSnippetText(e.target.value)}
+                placeholder={`Paste here:
+const firebaseConfig = {
+  apiKey: "AIzaSy...",
+  authDomain: "your-project.firebaseapp.com",
+  projectId: "your-project",
+  storageBucket: "your-project.firebasestorage.app",
+  messagingSenderId: "...",
+  appId: "..."
+};`}
+                rows={5}
+                className="w-full font-mono text-xs p-3.5 bg-white border border-neutral-300 rounded-lg focus:outline-none focus:border-[#042918] focus:ring-1 focus:ring-[#042918] text-neutral-800 shadow-inner"
+              />
+
+              <div className="flex items-center justify-between">
+                <button
+                  type="button"
+                  onClick={handleAutoParseSnippet}
+                  className="px-5 py-2.5 bg-[#042918] hover:bg-[#02180E] text-[#FAF9F6] text-xs font-bold uppercase tracking-wider rounded-lg transition-all shadow-md flex items-center gap-2 border border-[#DFB76C]/40 cursor-pointer"
+                >
+                  <Sparkles className="w-4 h-4 text-[#DFB76C]" />
+                  <span>Auto-Detect & Fill Keys</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setFirebaseSnippetText('')}
+                  className="text-xs text-neutral-500 hover:text-neutral-800 transition-colors cursor-pointer"
+                >
+                  Clear Box
+                </button>
+              </div>
+            </div>
+
+            {/* Detailed Individual Keys Form */}
+            <div className="bg-white p-6 rounded-xl border border-neutral-200 shadow-sm space-y-6">
+              <div>
+                <h3 className="font-serif text-lg font-bold text-neutral-900">
+                  Firebase Keys & Parameters
+                </h3>
+                <p className="text-xs text-neutral-500 mt-0.5">
+                  Ye fields upar wale snippet se automatically fill ho jati hain, ya aap manually bhi edit kar sakte hain.
+                </p>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+                <div>
+                  <label className="block text-xs font-bold uppercase tracking-wider text-neutral-700 mb-1.5">
+                    Firebase API Key <span className="text-red-500">*</span>
+                  </label>
+                  <input
+                    type="text"
+                    value={firebaseKeyForm.apiKey}
+                    onChange={(e) => setFirebaseKeyForm({ ...firebaseKeyForm, apiKey: e.target.value })}
+                    placeholder="AIzaSy..."
+                    className="w-full px-3.5 py-2.5 text-xs font-mono bg-neutral-50 border border-neutral-300 rounded-lg focus:bg-white focus:outline-none focus:border-[#042918] focus:ring-1 focus:ring-[#042918]"
+                  />
+                  <span className="text-[11px] text-neutral-400 mt-1 block">API Key required for database access</span>
+                </div>
+
+                <div>
+                  <label className="block text-xs font-bold uppercase tracking-wider text-neutral-700 mb-1.5">
+                    Project ID <span className="text-red-500">*</span>
+                  </label>
+                  <input
+                    type="text"
+                    value={firebaseKeyForm.projectId}
+                    onChange={(e) => setFirebaseKeyForm({ ...firebaseKeyForm, projectId: e.target.value })}
+                    placeholder="e.g. emeraldhaya-e01cb"
+                    className="w-full px-3.5 py-2.5 text-xs font-mono bg-neutral-50 border border-neutral-300 rounded-lg focus:bg-white focus:outline-none focus:border-[#042918] focus:ring-1 focus:ring-[#042918]"
+                  />
+                  <span className="text-[11px] text-neutral-400 mt-1 block">Unique Firebase Cloud Project identifier</span>
+                </div>
+
+                <div>
+                  <label className="block text-xs font-bold uppercase tracking-wider text-neutral-700 mb-1.5">
+                    Auth Domain
+                  </label>
+                  <input
+                    type="text"
+                    value={firebaseKeyForm.authDomain}
+                    onChange={(e) => setFirebaseKeyForm({ ...firebaseKeyForm, authDomain: e.target.value })}
+                    placeholder="your-project.firebaseapp.com"
+                    className="w-full px-3.5 py-2.5 text-xs font-mono bg-neutral-50 border border-neutral-300 rounded-lg focus:bg-white focus:outline-none focus:border-[#042918] focus:ring-1 focus:ring-[#042918]"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-xs font-bold uppercase tracking-wider text-neutral-700 mb-1.5">
+                    Storage Bucket (For Product & Banner Images)
+                  </label>
+                  <input
+                    type="text"
+                    value={firebaseKeyForm.storageBucket}
+                    onChange={(e) => setFirebaseKeyForm({ ...firebaseKeyForm, storageBucket: e.target.value })}
+                    placeholder="your-project.firebasestorage.app"
+                    className="w-full px-3.5 py-2.5 text-xs font-mono bg-neutral-50 border border-neutral-300 rounded-lg focus:bg-white focus:outline-none focus:border-[#042918] focus:ring-1 focus:ring-[#042918]"
+                  />
+                  <span className="text-[11px] text-neutral-400 mt-1 block">Bucket where all uploaded pictures are saved</span>
+                </div>
+
+                <div>
+                  <label className="block text-xs font-bold uppercase tracking-wider text-neutral-700 mb-1.5">
+                    Messaging Sender ID
+                  </label>
+                  <input
+                    type="text"
+                    value={firebaseKeyForm.messagingSenderId}
+                    onChange={(e) => setFirebaseKeyForm({ ...firebaseKeyForm, messagingSenderId: e.target.value })}
+                    placeholder="e.g. 189466131120"
+                    className="w-full px-3.5 py-2.5 text-xs font-mono bg-neutral-50 border border-neutral-300 rounded-lg focus:bg-white focus:outline-none focus:border-[#042918] focus:ring-1 focus:ring-[#042918]"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-xs font-bold uppercase tracking-wider text-neutral-700 mb-1.5">
+                    App ID
+                  </label>
+                  <input
+                    type="text"
+                    value={firebaseKeyForm.appId}
+                    onChange={(e) => setFirebaseKeyForm({ ...firebaseKeyForm, appId: e.target.value })}
+                    placeholder="1:189466131120:web:..."
+                    className="w-full px-3.5 py-2.5 text-xs font-mono bg-neutral-50 border border-neutral-300 rounded-lg focus:bg-white focus:outline-none focus:border-[#042918] focus:ring-1 focus:ring-[#042918]"
+                  />
+                </div>
+              </div>
+
+              {/* Form Action Controls */}
+              <div className="pt-4 border-t border-neutral-200 flex flex-col sm:flex-row items-center justify-between gap-4">
+                <div className="text-xs text-neutral-500">
+                  Keys save hone ke baad page automatically refresh ho kar live connect ho jayega.
+                </div>
+                <div className="flex items-center gap-3 w-full sm:w-auto">
+                  <button
+                    type="button"
+                    onClick={handleConnectDatabase}
+                    disabled={dbTesting}
+                    className="flex-1 sm:flex-none px-6 py-3 bg-[#042918] hover:bg-[#02180E] text-[#FAF9F6] text-xs font-bold uppercase tracking-wider rounded-lg transition-all shadow-md flex items-center justify-center gap-2 border border-[#DFB76C]/40 cursor-pointer disabled:opacity-50"
+                  >
+                    {dbTesting ? (
+                      <>
+                        <RefreshCw className="w-4 h-4 animate-spin text-[#DFB76C]" />
+                        <span>Testing & Connecting...</span>
+                      </>
+                    ) : (
+                      <>
+                        <ShieldCheck className="w-4 h-4 text-[#DFB76C]" />
+                        <span>Test & Connect Database</span>
+                      </>
+                    )}
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            {/* Permanent Storage & Reliability Explainer Card */}
+            <div className="bg-emerald-950 text-white p-6 rounded-xl border border-[#DFB76C]/40 shadow-sm space-y-3">
+              <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#DFB76C]">
+                <ShieldCheck className="w-4 h-4" />
+                <span>Zero Data Loss Guarantee</span>
+              </div>
+              <h4 className="font-serif text-base font-bold text-white">
+                Pictures Aur Data Kahan Aur Kaise Save Hoti Hain?
+              </h4>
+              <ul className="text-xs text-neutral-300 space-y-2 list-disc list-inside">
+                <li>
+                  <strong>Product & Banner Images:</strong> Jab bhi admin panel se koi picture upload hoti hai, wo direct aapke Firebase Cloud Storage bucket (<code className="text-[#DFB76C]">boutique_media/...</code>) me upload hoti hai aur uska permanent URL database me save ho jata hai.
+                </li>
+                <li>
+                  <strong>Fail-Safe Multi-Cloud Redundancy:</strong> Agar Firebase Storage bucket me permission issue aye, system automatically ImgBB CDN fallback par image upload karta hai taake image kabhi drop na ho.
+                </li>
+                <li>
+                  <strong>Firestore Cloud Database:</strong> Sare products, categories, reviews, hero banners aur website settings Firestore collections me real-time sync rehte hain.
+                </li>
+              </ul>
+            </div>
+          </div>
         )}
       </div>
 

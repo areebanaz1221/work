@@ -16,12 +16,12 @@ export const AccountPage: React.FC = () => {
   const [activeTab, setActiveTab] = useState<'orders' | 'profile' | 'addresses'>('orders');
 
   return (
-    <div className="w-full bg-[#FDFBF7] py-12 sm:py-20 min-h-[75vh]">
+    <div className="w-full bg-[#FBF9F5] py-12 sm:py-20 min-h-[75vh]">
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Profile Card Header */}
-        <div className="bg-white border border-[#D4AF37]/40 rounded-sm p-6 sm:p-8 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-6 mb-8">
+        <div className="bg-white border border-[#DFB76C]/40 rounded-sm p-6 sm:p-8 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-6 mb-8">
           <div className="flex items-center gap-4">
-            <div className="w-16 h-16 rounded-full bg-[#002814] text-[#D4AF37] flex items-center justify-center font-serif text-2xl font-bold border border-[#D4AF37]">
+            <div className="w-16 h-16 rounded-full bg-[#042918] text-[#DFB76C] flex items-center justify-center font-serif text-2xl font-bold border border-[#DFB76C]">
               EH
             </div>
             <div>
@@ -29,7 +29,7 @@ export const AccountPage: React.FC = () => {
                 <h1 className="font-serif text-2xl sm:text-3xl font-bold text-neutral-900">
                   Private Client Lounge
                 </h1>
-                <span className="text-[10px] bg-[#001A0D] text-[#D4AF37] px-2 py-0.5 rounded font-bold uppercase tracking-wider">
+                <span className="text-[10px] bg-[#02180E] text-[#DFB76C] px-2 py-0.5 rounded font-bold uppercase tracking-wider">
                   VIP Privileges
                 </span>
               </div>
@@ -44,9 +44,9 @@ export const AccountPage: React.FC = () => {
               href={`https://wa.me/${settings.whatsappNumber.replace(/[^0-9]/g, '')}`}
               target="_blank"
               rel="noopener noreferrer"
-              className="px-5 py-2.5 bg-[#002814] hover:bg-[#001A0D] text-white text-xs font-bold uppercase tracking-wider rounded transition-colors flex items-center gap-2 shadow"
+              className="px-5 py-2.5 bg-[#042918] hover:bg-[#02180E] text-white text-xs font-bold uppercase tracking-wider rounded transition-colors flex items-center gap-2 shadow"
             >
-              <Phone className="w-3.5 h-3.5 text-[#D4AF37]" />
+              <Phone className="w-3.5 h-3.5 text-[#DFB76C]" />
               <span>WhatsApp Stylist</span>
             </a>
           </div>
@@ -57,7 +57,7 @@ export const AccountPage: React.FC = () => {
           <button
             onClick={() => setActiveTab('orders')}
             className={`pb-3 border-b-2 transition-colors flex items-center gap-2 ${
-              activeTab === 'orders' ? 'border-[#002814] text-[#002814]' : 'border-transparent text-neutral-500 hover:text-black'
+              activeTab === 'orders' ? 'border-[#042918] text-[#042918]' : 'border-transparent text-neutral-500 hover:text-black'
             }`}
           >
             <Package className="w-4 h-4" />
@@ -67,7 +67,7 @@ export const AccountPage: React.FC = () => {
           <button
             onClick={() => setActiveTab('profile')}
             className={`pb-3 border-b-2 transition-colors flex items-center gap-2 ${
-              activeTab === 'profile' ? 'border-[#002814] text-[#002814]' : 'border-transparent text-neutral-500 hover:text-black'
+              activeTab === 'profile' ? 'border-[#042918] text-[#042918]' : 'border-transparent text-neutral-500 hover:text-black'
             }`}
           >
             <User className="w-4 h-4" />
@@ -77,7 +77,7 @@ export const AccountPage: React.FC = () => {
           <button
             onClick={() => setActiveTab('addresses')}
             className={`pb-3 border-b-2 transition-colors flex items-center gap-2 ${
-              activeTab === 'addresses' ? 'border-[#002814] text-[#002814]' : 'border-transparent text-neutral-500 hover:text-black'
+              activeTab === 'addresses' ? 'border-[#042918] text-[#042918]' : 'border-transparent text-neutral-500 hover:text-black'
             }`}
           >
             <MapPin className="w-4 h-4" />
@@ -126,7 +126,7 @@ export const AccountPage: React.FC = () => {
                   </div>
 
                   <div className="flex flex-col md:items-end justify-between gap-2 border-t md:border-t-0 pt-4 md:pt-0 border-neutral-100">
-                    <div className="text-sm font-bold text-[#002814] font-mono">
+                    <div className="text-sm font-bold text-[#042918] font-mono">
                       {formatPrice(ord.total)}
                     </div>
                     <div className="flex items-center gap-2">
@@ -138,7 +138,7 @@ export const AccountPage: React.FC = () => {
                       </button>
                       <button
                         onClick={() => navigateTo('track-order', ord.orderNumber)}
-                        className="px-4 py-2 bg-[#002814] hover:bg-[#001A0D] text-white text-xs font-semibold uppercase tracking-wider rounded shadow"
+                        className="px-4 py-2 bg-[#042918] hover:bg-[#02180E] text-white text-xs font-semibold uppercase tracking-wider rounded shadow"
                       >
                         Track Dispatch
                       </button>
@@ -157,7 +157,7 @@ export const AccountPage: React.FC = () => {
                 </p>
                 <button
                   onClick={() => navigateTo('shop')}
-                  className="mt-6 px-6 py-2.5 bg-[#002814] text-white text-xs font-semibold uppercase tracking-wider rounded shadow"
+                  className="mt-6 px-6 py-2.5 bg-[#042918] text-white text-xs font-semibold uppercase tracking-wider rounded shadow"
                 >
                   Explore Boutique
                 </button>
@@ -174,13 +174,13 @@ export const AccountPage: React.FC = () => {
             <div className="space-y-3 text-xs">
               <div>
                 <label className="text-neutral-500 block mb-1">Client Status</label>
-                <div className="p-2.5 bg-[#FDFBF7] rounded border border-neutral-200 font-semibold text-neutral-900">
+                <div className="p-2.5 bg-[#FBF9F5] rounded border border-neutral-200 font-semibold text-neutral-900">
                   Emerald Haya Private Connoisseur
                 </div>
               </div>
               <div>
                 <label className="text-neutral-500 block mb-1">Standard Tailoring Length</label>
-                <div className="p-2.5 bg-[#FDFBF7] rounded border border-neutral-200 font-mono text-neutral-900">
+                <div className="p-2.5 bg-[#FBF9F5] rounded border border-neutral-200 font-mono text-neutral-900">
                   54 Inches (Standard Gulf Cut)
                 </div>
               </div>
@@ -199,7 +199,7 @@ export const AccountPage: React.FC = () => {
             <h3 className="font-serif text-xl font-bold text-neutral-900 mb-4">
               Default Atelier Destination
             </h3>
-            <div className="p-4 border border-[#002814]/30 rounded bg-[#FDFBF7] text-xs space-y-1">
+            <div className="p-4 border border-[#042918]/30 rounded bg-[#FBF9F5] text-xs space-y-1">
               <span className="font-bold text-neutral-900 block">Primary Residence</span>
               <p className="text-neutral-600">Al Wasl Road, Jumeirah 2, Dubai, United Arab Emirates</p>
               <span className="text-emerald-700 font-medium block pt-1">Verified for Express 24h Courier</span>

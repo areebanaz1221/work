@@ -54,11 +54,11 @@ export const CheckoutPage: React.FC = () => {
 
   if (cart.length === 0) {
     return (
-      <div className="w-full bg-[#FDFBF7] py-20 text-center">
+      <div className="w-full bg-[#FBF9F5] py-20 text-center">
         <h2 className="font-serif text-2xl font-bold">Your Bag is Empty</h2>
         <button
           onClick={() => navigateTo('shop')}
-          className="mt-4 px-6 py-2.5 bg-[#002814] text-white text-xs uppercase font-semibold rounded"
+          className="mt-4 px-6 py-2.5 bg-[#042918] text-white text-xs uppercase font-semibold rounded"
         >
           Return to Shop
         </button>
@@ -146,13 +146,13 @@ export const CheckoutPage: React.FC = () => {
   ];
 
   return (
-    <div className="w-full bg-[#FDFBF7] py-10 sm:py-16">
+    <div className="w-full bg-[#FBF9F5] py-10 sm:py-16">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Navigation back */}
         <div className="mb-8">
           <button
             onClick={() => navigateTo('cart')}
-            className="flex items-center gap-1 text-xs uppercase tracking-wider text-[#002814] hover:underline font-semibold"
+            className="flex items-center gap-1 text-xs uppercase tracking-wider text-[#042918] hover:underline font-semibold"
           >
             <ArrowLeft className="w-4 h-4" />
             <span>Return to Shopping Bag</span>
@@ -161,7 +161,7 @@ export const CheckoutPage: React.FC = () => {
             <h1 className="font-serif text-3xl sm:text-4xl font-light text-[#111111]">
               Atelier Checkout & Dispatch
             </h1>
-            <span className="text-xs text-[#002814] font-semibold tracking-wider uppercase hidden sm:block bg-emerald-50 px-3 py-1 rounded border border-[#002814]/20">
+            <span className="text-xs text-[#042918] font-semibold tracking-wider uppercase hidden sm:block bg-emerald-50 px-3 py-1 rounded border border-[#042918]/20">
               🇵🇰 Cash on Delivery & WhatsApp Confirmation
             </span>
           </div>
@@ -170,9 +170,9 @@ export const CheckoutPage: React.FC = () => {
         <form onSubmit={handlePlaceOrder} className="grid grid-cols-1 lg:grid-cols-12 gap-10">
           {/* Customer & Shipping Details (7 Cols) */}
           <div className="lg:col-span-7 space-y-6">
-            <div className="bg-white border border-[#002814]/15 rounded-sm p-6 sm:p-8 shadow-sm">
+            <div className="bg-white border border-[#042918]/15 rounded-sm p-6 sm:p-8 shadow-sm">
               <div className="flex items-center gap-2 pb-4 border-b border-neutral-100 mb-6">
-                <User className="w-4 h-4 text-[#002814]" />
+                <User className="w-4 h-4 text-[#042918]" />
                 <h2 className="font-serif text-xl font-bold text-neutral-900">
                   1. Recipient Information
                 </h2>
@@ -190,7 +190,7 @@ export const CheckoutPage: React.FC = () => {
                     onChange={handleInputChange}
                     placeholder="e.g. Fatima Zahra / Ayesha Malik"
                     required
-                    className="w-full text-xs p-3 bg-[#FDFBF7] border border-neutral-300 rounded focus:outline-none focus:border-[#002814]"
+                    className="w-full text-xs p-3 bg-[#FBF9F5] border border-neutral-300 rounded focus:outline-none focus:border-[#042918]"
                   />
                 </div>
 
@@ -225,12 +225,12 @@ export const CheckoutPage: React.FC = () => {
                       onChange={handleInputChange}
                       placeholder="0300 1234567"
                       required
-                      className={`w-full text-xs p-3 bg-[#FDFBF7] border rounded focus:outline-none font-mono ${
+                      className={`w-full text-xs p-3 bg-[#FBF9F5] border rounded focus:outline-none font-mono ${
                         touchedPhone
                           ? phoneValidation.isValid
                             ? 'border-emerald-500 focus:border-emerald-600'
                             : 'border-rose-400 focus:border-rose-500 bg-rose-50/20'
-                          : 'border-neutral-300 focus:border-[#002814]'
+                          : 'border-neutral-300 focus:border-[#042918]'
                       }`}
                     />
                     <div className="absolute right-3 top-3 text-[11px] font-mono font-bold text-neutral-400">
@@ -259,7 +259,7 @@ export const CheckoutPage: React.FC = () => {
                     value={formData.email}
                     onChange={handleInputChange}
                     placeholder="e.g. ayesha.malik@gmail.com"
-                    className="w-full text-xs p-3 bg-[#FDFBF7] border border-neutral-300 rounded focus:outline-none focus:border-[#002814]"
+                    className="w-full text-xs p-3 bg-[#FBF9F5] border border-neutral-300 rounded focus:outline-none focus:border-[#042918]"
                   />
                   <span className="text-[10px] text-neutral-400 mt-1 block">
                     Used to send automated dispatch confirmation and courier tracking link.
@@ -269,9 +269,9 @@ export const CheckoutPage: React.FC = () => {
             </div>
 
             {/* Delivery Address */}
-            <div className="bg-white border border-[#002814]/15 rounded-sm p-6 sm:p-8 shadow-sm">
+            <div className="bg-white border border-[#042918]/15 rounded-sm p-6 sm:p-8 shadow-sm">
               <div className="flex items-center gap-2 pb-4 border-b border-neutral-100 mb-6">
-                <MapPin className="w-4 h-4 text-[#002814]" />
+                <MapPin className="w-4 h-4 text-[#042918]" />
                 <h2 className="font-serif text-xl font-bold text-neutral-900">
                   2. Courier Destination (Pakistan)
                 </h2>
@@ -289,7 +289,7 @@ export const CheckoutPage: React.FC = () => {
                     onChange={handleInputChange}
                     placeholder="House / Flat #, Street, Block / Sector, Area"
                     required
-                    className="w-full text-xs p-3 bg-[#FDFBF7] border border-neutral-300 rounded focus:outline-none focus:border-[#002814]"
+                    className="w-full text-xs p-3 bg-[#FBF9F5] border border-neutral-300 rounded focus:outline-none focus:border-[#042918]"
                   />
                 </div>
 
@@ -302,7 +302,7 @@ export const CheckoutPage: React.FC = () => {
                       name="city"
                       value={formData.city}
                       onChange={handleInputChange}
-                      className="w-full text-xs p-3 bg-[#FDFBF7] border border-neutral-300 rounded focus:outline-none focus:border-[#002814] font-medium"
+                      className="w-full text-xs p-3 bg-[#FBF9F5] border border-neutral-300 rounded focus:outline-none focus:border-[#042918] font-medium"
                     >
                       {pakistanCities.map((city) => (
                         <option key={city} value={city}>
@@ -322,7 +322,7 @@ export const CheckoutPage: React.FC = () => {
                       value={formData.postalCode}
                       onChange={handleInputChange}
                       placeholder="e.g. 75600"
-                      className="w-full text-xs p-3 bg-[#FDFBF7] border border-neutral-300 rounded focus:outline-none focus:border-[#002814] font-mono"
+                      className="w-full text-xs p-3 bg-[#FBF9F5] border border-neutral-300 rounded focus:outline-none focus:border-[#042918] font-mono"
                     />
                   </div>
 
@@ -351,7 +351,7 @@ export const CheckoutPage: React.FC = () => {
                     value={formData.orderNotes}
                     onChange={handleInputChange}
                     placeholder="Specify custom abaya length (52, 54, 56, 58, 60), gift packaging, or delivery timing..."
-                    className="w-full text-xs p-3 bg-[#FDFBF7] border border-neutral-300 rounded focus:outline-none focus:border-[#002814]"
+                    className="w-full text-xs p-3 bg-[#FBF9F5] border border-neutral-300 rounded focus:outline-none focus:border-[#042918]"
                   />
                 </div>
               </div>
@@ -360,7 +360,7 @@ export const CheckoutPage: React.FC = () => {
 
           {/* Right Column: Order Summary & Place Order (5 Cols) */}
           <div className="lg:col-span-5">
-            <div className="bg-white border border-[#D4AF37]/40 rounded-sm p-6 sm:p-8 shadow-lg sticky top-28 space-y-6">
+            <div className="bg-white border border-[#DFB76C]/40 rounded-sm p-6 sm:p-8 shadow-lg sticky top-28 space-y-6">
               <h3 className="font-serif text-xl font-bold text-neutral-900 pb-3 border-b border-neutral-100">
                 Atelier Order Summary
               </h3>
@@ -412,14 +412,14 @@ export const CheckoutPage: React.FC = () => {
                 </div>
                 <div className="flex justify-between pt-3 border-t border-neutral-200 text-sm font-bold text-neutral-900">
                   <span>Grand Total:</span>
-                  <span className="font-mono text-xl text-[#002814]">{formatPrice(cartGrandTotal)}</span>
+                  <span className="font-mono text-xl text-[#042918]">{formatPrice(cartGrandTotal)}</span>
                 </div>
               </div>
 
               {/* Payment & WhatsApp Notice */}
-              <div className="p-3 bg-[#FDFBF7] border border-[#002814]/20 rounded text-xs text-neutral-600 space-y-1">
-                <div className="flex items-center gap-1.5 text-[#002814] font-bold">
-                  <Sparkles className="w-3.5 h-3.5 text-[#D4AF37]" />
+              <div className="p-3 bg-[#FBF9F5] border border-[#042918]/20 rounded text-xs text-neutral-600 space-y-1">
+                <div className="flex items-center gap-1.5 text-[#042918] font-bold">
+                  <Sparkles className="w-3.5 h-3.5 text-[#DFB76C]" />
                   <span>Cash on Delivery / Direct WhatsApp Order</span>
                 </div>
                 <p className="text-[11px] leading-relaxed">
@@ -431,9 +431,9 @@ export const CheckoutPage: React.FC = () => {
               <button
                 type="submit"
                 disabled={isSubmitting}
-                className="w-full py-4 bg-[#002814] hover:bg-[#001A0D] text-white text-xs font-bold uppercase tracking-[0.16em] rounded-sm transition-colors flex items-center justify-center gap-2 shadow-xl border border-[#D4AF37] cursor-pointer"
+                className="w-full py-4 bg-[#042918] hover:bg-[#02180E] text-white text-xs font-bold uppercase tracking-[0.16em] rounded-sm transition-colors flex items-center justify-center gap-2 shadow-xl border border-[#DFB76C] cursor-pointer"
               >
-                <Phone className="w-4 h-4 text-[#D4AF37]" />
+                <Phone className="w-4 h-4 text-[#DFB76C]" />
                 <span>{isSubmitting ? 'Generating Order...' : 'Place Order via WhatsApp Concierge'}</span>
               </button>
 

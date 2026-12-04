@@ -202,6 +202,19 @@ export interface ContactMessage {
 
 export type CurrencyCode = 'USD' | 'AED' | 'SAR' | 'GBP' | 'PKR';
 
+export type UserRole = 'Super Admin' | 'Admin' | 'Staff';
+
+export interface AppUser {
+  id: string;
+  name: string;
+  email: string;
+  role: UserRole;
+  isActive: boolean;
+  createdAt: string;
+  lastLogin?: string;
+  avatarUrl?: string;
+}
+
 export interface AdminUser {
   uid: string;
   name: string;

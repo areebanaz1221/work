@@ -4,19 +4,20 @@
   :root {
     --font-serif: 'Cormorant Garamond', Georgia, serif;
     --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
-    /* Primary Deep Emerald as explicitly requested by user */
-    --color-emerald: #002814;
-    --color-emerald-dark: #001A0D;
-    --color-emerald-light: #004522;
-    /* Proper Rich Metallic Gold */
-    --color-gold: #D4AF37;
-    --color-gold-light: #F3E5AB;
-    --color-gold-dark: #AA820A;
-    /* Rich Velvet Black */
-    --color-charcoal: #0B0B0B;
-    --color-black: #000000;
-    --color-cream: #FDFBF7;
-    --color-offwhite: #F8F6F0;
+    /* Royal Midnight Emerald Palette */
+    --color-emerald: #042918;
+    --color-emerald-dark: #021C10;
+    --color-emerald-light: #0A3C26;
+    --color-emerald-hover: #063A22;
+    /* Luminous Liquid Gold */
+    --color-gold: #DFB76C;
+    --color-gold-light: #F5E5BE;
+    --color-gold-dark: #B88F3A;
+    /* Alabaster Silk Linen & Velvet Obsidian */
+    --color-charcoal: #0E1210;
+    --color-black: #050A07;
+    --color-cream: #FBF9F5;
+    --color-offwhite: #F4F1E8;
   }
 
   * {
@@ -25,14 +26,14 @@
 
   html, body {
     max-width: 100vw;
-    overflow-x: hidden;
+    overflow-x: clip;
   }
 
   body {
     font-family: var(--font-sans);
     background-color: var(--color-cream);
     color: var(--color-charcoal);
-    overflow-x: hidden;
+    overflow-x: clip;
     letter-spacing: normal;
     word-spacing: normal;
     text-rendering: optimizeLegibility;
@@ -79,25 +80,81 @@
   height: 6px;
 }
 ::-webkit-scrollbar-track {
-  background: #F8F6F0;
+  background: #F4F1E8;
 }
 ::-webkit-scrollbar-thumb {
-  background: #00281488;
+  background: #04291888;
   border-radius: 3px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #002814;
+  background: #042918;
 }
 
 /* Metallic Gold text gradient utility */
 .gold-gradient-text {
-  background: linear-gradient(135deg, #FCEBA6 0%, #D4AF37 50%, #AA820A 100%);
+  background: linear-gradient(135deg, #FBF0CA 0%, #DFB76C 50%, #B88F3A 100%);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
 }
 
 .emerald-gradient-bg {
-  background: linear-gradient(135deg, #001A0D 0%, #002814 60%, #00381C 100%);
+  background: linear-gradient(135deg, #021C10 0%, #042918 60%, #0A3C26 100%);
+}
+
+/* Glassmorphism Luxury Utilities */
+.glass-luxury {
+  background: rgba(251, 249, 245, 0.92);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+}
+
+.glass-emerald {
+  background: rgba(4, 41, 24, 0.96);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+}
+
+.glass-dark {
+  background: rgba(5, 10, 7, 0.92);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+}
+
+/* Luxury Card Hover Micro-Interactions */
+.luxury-card {
+  transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+  box-shadow: 0 4px 20px -2px rgba(0, 0, 0, 0.05);
+}
+
+.luxury-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 16px 32px -4px rgba(0, 40, 20, 0.12), 0 0 0 1px rgba(212, 175, 55, 0.25);
+}
+
+/* Shimmer Light Reflection */
+@keyframes goldShimmer {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+
+.shimmer-gold {
+  background: linear-gradient(
+    90deg,
+    rgba(212, 175, 55, 0) 0%,
+    rgba(212, 175, 55, 0.3) 50%,
+    rgba(212, 175, 55, 0) 100%
+  );
+  background-size: 200% 100%;
+  animation: goldShimmer 3.5s infinite;
+}
+
+@keyframes progress {
+  0% { width: 0%; }
+  100% { width: 100%; }
 }
 
 /* Animations */
@@ -122,7 +179,7 @@
 }
 
 .animate-fade-in {
-  animation: fadeIn 0.35s ease-out forwards;
+  animation: fadeIn 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
 .animate-float-slow {

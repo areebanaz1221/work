@@ -96,11 +96,11 @@ export const TrackOrderPage: React.FC = () => {
   };
 
   return (
-    <div className="w-full bg-[#FDFBF7] py-12 sm:py-20 min-h-[75vh]">
+    <div className="w-full bg-[#FBF9F5] py-12 sm:py-20 min-h-[75vh]">
       <div className="max-w-4xl mx-auto px-4 sm:px-6">
         {/* Header */}
         <div className="text-center mb-10">
-          <span className="text-[#002814] text-xs font-semibold uppercase tracking-[0.25em] block mb-1">
+          <span className="text-[#042918] text-xs font-semibold uppercase tracking-[0.25em] block mb-1">
             Nationwide Courier Tracking
           </span>
           <h1 className="font-serif text-3xl sm:text-5xl font-light text-[#111111]">
@@ -119,13 +119,13 @@ export const TrackOrderPage: React.FC = () => {
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Enter Order # or Pakistani phone number..."
-                className="w-full pl-10 pr-4 py-2.5 text-xs bg-white border border-[#002814]/30 rounded focus:outline-none focus:border-[#002814] shadow-sm font-mono"
+                className="w-full pl-10 pr-4 py-2.5 text-xs bg-white border border-[#042918]/30 rounded focus:outline-none focus:border-[#042918] shadow-sm font-mono"
               />
             </div>
             <button
               type="submit"
               disabled={isSearching}
-              className="px-6 py-2.5 bg-[#002814] hover:bg-[#001A0D] text-white text-xs font-bold uppercase tracking-wider rounded transition-colors shadow flex items-center gap-1.5 cursor-pointer"
+              className="px-6 py-2.5 bg-[#042918] hover:bg-[#02180E] text-white text-xs font-bold uppercase tracking-wider rounded transition-colors shadow flex items-center gap-1.5 cursor-pointer"
             >
               {isSearching ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : null}
               <span>Track Order</span>
@@ -138,21 +138,21 @@ export const TrackOrderPage: React.FC = () => {
             <button
               type="button"
               onClick={() => handleQuickTest('EH-84920')}
-              className="px-2.5 py-1 bg-white hover:bg-emerald-50 border border-neutral-200 rounded font-mono text-[11px] text-[#002814] font-semibold transition-colors"
+              className="px-2.5 py-1 bg-white hover:bg-emerald-50 border border-neutral-200 rounded font-mono text-[11px] text-[#042918] font-semibold transition-colors"
             >
               #EH-84920 (Shipped)
             </button>
             <button
               type="button"
               onClick={() => handleQuickTest('EH-92144')}
-              className="px-2.5 py-1 bg-white hover:bg-emerald-50 border border-neutral-200 rounded font-mono text-[11px] text-[#002814] font-semibold transition-colors"
+              className="px-2.5 py-1 bg-white hover:bg-emerald-50 border border-neutral-200 rounded font-mono text-[11px] text-[#042918] font-semibold transition-colors"
             >
               #EH-92144 (Tailoring)
             </button>
             <button
               type="button"
               onClick={() => handleQuickTest('03001234567')}
-              className="px-2.5 py-1 bg-white hover:bg-emerald-50 border border-neutral-200 rounded font-mono text-[11px] text-[#002814] font-semibold transition-colors"
+              className="px-2.5 py-1 bg-white hover:bg-emerald-50 border border-neutral-200 rounded font-mono text-[11px] text-[#042918] font-semibold transition-colors"
             >
               Phone: 03001234567
             </button>
@@ -162,7 +162,7 @@ export const TrackOrderPage: React.FC = () => {
         {/* Searching indicator */}
         {isSearching && (
           <div className="p-8 bg-white border border-neutral-200 rounded-sm text-center shadow-sm">
-            <Loader2 className="w-6 h-6 animate-spin text-[#002814] mx-auto mb-2" />
+            <Loader2 className="w-6 h-6 animate-spin text-[#042918] mx-auto mb-2" />
             <p className="text-xs text-neutral-600 font-mono">Searching atelier records & Firestore cloud...</p>
           </div>
         )}
@@ -180,7 +180,7 @@ export const TrackOrderPage: React.FC = () => {
               href={`https://wa.me/${settings.whatsappNumber.replace(/[^0-9]/g, '')}?text=${encodeURIComponent(`Assalam o Alaikum! I need help tracking my order: ${searchQuery}`)}`}
               target="_blank"
               rel="noopener noreferrer"
-              className="mt-4 inline-flex items-center gap-2 text-xs text-[#002814] font-bold uppercase tracking-wider underline"
+              className="mt-4 inline-flex items-center gap-2 text-xs text-[#042918] font-bold uppercase tracking-wider underline"
             >
               <Phone className="w-3.5 h-3.5" />
               <span>Contact Concierge on WhatsApp</span>
@@ -190,11 +190,11 @@ export const TrackOrderPage: React.FC = () => {
 
         {/* Search Results Display: Order Found */}
         {searchedOrder && !isSearching && (
-          <div className="bg-white border border-[#D4AF37]/50 rounded-sm p-6 sm:p-10 shadow-lg space-y-8">
+          <div className="bg-white border border-[#DFB76C]/50 rounded-sm p-6 sm:p-10 shadow-lg space-y-8">
             {/* Header info */}
             <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-6 border-b border-neutral-100 gap-4">
               <div>
-                <span className="text-[10px] text-[#002814] uppercase tracking-widest font-semibold block">
+                <span className="text-[10px] text-[#042918] uppercase tracking-widest font-semibold block">
                   Bespoke Consignment Verified
                 </span>
                 <h2 className="font-serif text-2xl font-bold text-neutral-900 mt-0.5">
@@ -217,7 +217,7 @@ export const TrackOrderPage: React.FC = () => {
                     ? 'bg-emerald-100 text-emerald-900 border border-emerald-300'
                     : searchedOrder.status === 'shipped'
                     ? 'bg-blue-100 text-blue-900 border border-blue-300'
-                    : 'bg-[#002814] text-[#F3E5AB]'
+                    : 'bg-[#042918] text-[#F3E5AB]'
                 }`}>
                   Status: {searchedOrder.status}
                 </span>
@@ -225,9 +225,9 @@ export const TrackOrderPage: React.FC = () => {
             </div>
 
             {/* Courier Dispatch Card */}
-            <div className="p-4 bg-[#FAF7F0] border border-[#D4AF37]/30 rounded-lg flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+            <div className="p-4 bg-[#FAF7F0] border border-[#DFB76C]/30 rounded-lg flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
               <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-full bg-[#002814] text-[#F3E5AB] flex items-center justify-center shrink-0">
+                <div className="w-10 h-10 rounded-full bg-[#042918] text-[#F3E5AB] flex items-center justify-center shrink-0">
                   <Truck className="w-5 h-5" />
                 </div>
                 <div>
@@ -280,12 +280,12 @@ export const TrackOrderPage: React.FC = () => {
                       <div
                         className={`absolute -left-6 sm:-left-8 w-5 sm:w-7 h-5 sm:h-7 rounded-full flex items-center justify-center text-xs transition-colors ${
                           isCompleted
-                            ? 'bg-[#002814] text-white ring-4 ring-emerald-50'
+                            ? 'bg-[#042918] text-white ring-4 ring-emerald-50'
                             : 'bg-neutral-200 text-neutral-400'
-                        } ${isCurrent ? 'ring-[#D4AF37] ring-2 animate-pulse' : ''}`}
+                        } ${isCurrent ? 'ring-[#DFB76C] ring-2 animate-pulse' : ''}`}
                       >
                         {isCompleted ? (
-                          <CheckCircle2 className="w-3.5 sm:w-4 h-3.5 sm:h-4 text-[#D4AF37]" />
+                          <CheckCircle2 className="w-3.5 sm:w-4 h-3.5 sm:h-4 text-[#DFB76C]" />
                         ) : (
                           <span className="font-mono text-[10px]">{idx + 1}</span>
                         )}
@@ -358,7 +358,7 @@ export const TrackOrderPage: React.FC = () => {
                   </div>
                   <div className="flex justify-between text-sm font-bold text-neutral-900 pt-1 border-t border-neutral-200">
                     <span>Grand Total:</span>
-                    <span className="font-mono text-[#002814]">{formatPrice(searchedOrder.total)}</span>
+                    <span className="font-mono text-[#042918]">{formatPrice(searchedOrder.total)}</span>
                   </div>
                 </div>
               </div>
@@ -376,9 +376,9 @@ export const TrackOrderPage: React.FC = () => {
                 )}`}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="px-5 py-2.5 bg-[#002814] hover:bg-[#001A0D] text-white text-xs font-bold uppercase tracking-wider rounded transition-colors flex items-center gap-2 shrink-0 shadow"
+                className="px-5 py-2.5 bg-[#042918] hover:bg-[#02180E] text-white text-xs font-bold uppercase tracking-wider rounded transition-colors flex items-center gap-2 shrink-0 shadow"
               >
-                <Phone className="w-3.5 h-3.5 text-[#D4AF37]" />
+                <Phone className="w-3.5 h-3.5 text-[#DFB76C]" />
                 <span>Message Concierge on WhatsApp</span>
               </a>
             </div>

@@ -25,11 +25,13 @@ export const Navbar: React.FC = () => {
     activePage, 
     navigateTo, 
     cartTotalCount, 
+    setIsCartDrawerOpen,
     wishlistIds, 
     currency, 
     setCurrency, 
     settings,
     products,
+    activeCategories,
     selectedCategoryFilter,
     setSelectedCategoryFilter,
     formatPrice
@@ -98,23 +100,19 @@ export const Navbar: React.FC = () => {
     navigateTo('product', productId);
   };
 
-  const collectionsDropdownItems = [
-    { label: 'Signature Abayas & Kimonos', category: 'Abayas & Kimonos', desc: 'Bespoke cuts & gold embroidered royal hems' },
-    { label: 'Modest Co-Ords & Sets', category: 'Modest Co-Ords & Sets', desc: 'Flowing two-piece coordinates & chic ensembles' },
-    { label: 'Luxury Evening Gowns', category: 'Luxury Evening Gowns', desc: 'Hand-sewn crystal & metallic gold embellishments' },
-    { label: 'Open Front Abayas', category: 'Open Abayas', desc: 'Versatile luxury layering robes' },
-    { label: 'Kimono Cuts', category: 'Kimono Abayas', desc: 'Modern silhouette statement sleeves' },
-    { label: 'Farasha & Butterfly', category: 'Farasha Abayas', desc: 'Regal billowing silk drapes' },
-    { label: 'Pure Korean Nida', category: 'Nida Abayas', desc: 'Grade-A breathable wrinkle-resistant Nida' },
-    { label: 'Party Wear & Festive', category: 'Party Wear', desc: 'Occasion wear with luxury detailing' }
-  ];
+  // Strictly dynamic: Only non-empty categories appear in dropdown
+  const collectionsDropdownItems = activeCategories.map((c) => ({
+    label: c.name,
+    category: c.name,
+    desc: c.description || 'Bespoke designer cuts & tailored royal silhouettes'
+  }));
 
   const dealsDropdownItems = [
-    { label: 'Abaya & Stole Combo Deals', category: 'Abaya & Stole Combo Deals', desc: 'Curated 3-piece sets with bundle savings', highlight: true },
-    { label: 'Medina Silk Stoles (Stalers)', category: 'Stoles & Sheilas', desc: 'Maxi Turkish chiffon & pure Medina silk wraps' },
-    { label: 'Magnetic Hijab Pins & Brooches', category: 'Magnetic Pins & Brooches', desc: 'Ultra-hold no-snag magnetic fasteners' },
-    { label: 'Flash Sale Limited Window', category: 'All', page: 'shop', desc: 'Special promotion on select pieces', isFlash: true }
-  ];
+    { label: 'Designer Bundle Sets (Save 20%)', category: 'Abaya & Stole Combo Deals', desc: 'Curated 3-piece designer sets with bundle savings', highlight: true },
+    { label: 'Silk Wraps & Stoles', category: 'Stoles & Sheilas', desc: 'Maxi silk chiffon & pure Medina wraps' },
+    { label: 'Magnetic Fasteners & Brooches', category: 'Magnetic Pins & Brooches', desc: 'Ultra-hold no-snag magnetic accessories' },
+    { label: 'Flash Sale Limited Window', category: 'All', page: 'shop', desc: 'Special seasonal promotion on select pieces', isFlash: true }
+  ].filter((item) => item.category === 'All' || products.some((p) => p.category === item.category));
 
   const atelierDropdownItems = [
     ...(settings.isComingSoonActive ? [{ label: 'Coming Soon (New Season)', page: 'coming-soon', desc: 'Private preview of upcoming releases', isComingSoon: true }] : []),
@@ -126,12 +124,12 @@ export const Navbar: React.FC = () => {
 
   return (
     <header className="sticky top-0 z-50 w-full transition-all duration-300">
-      {/* 1. Top Luxury Gold & Emerald Announcement Bar */}
-      <div className="bg-[#001A0D] text-[#F8F6F0] text-[11px] py-1.5 px-3 sm:px-6 border-b border-[#D4AF37]/30">
+      {/* 1. Top Luxury Gold & Midnight Emerald Announcement Bar */}
+      <div className="bg-[#02180E] text-[#F5E5BE] text-[11px] py-1.5 px-3 sm:px-6 border-b border-[#DFB76C]/30">
         <div className="max-w-7xl mx-auto flex items-center justify-between gap-3">
           {/* Announcement headline */}
-          <div className="hidden md:flex items-center gap-2 text-emerald-100 truncate">
-            <Sparkles className="w-3.5 h-3.5 text-[#D4AF37] shrink-0" />
+          <div className="hidden md:flex items-center gap-2 text-[#F5E5BE]/90 truncate">
+            <Sparkles className="w-3.5 h-3.5 text-[#DFB76C] shrink-0" />
             <span className="font-light tracking-wide truncate">{settings.announcementText}</span>
           </div>
 
@@ -142,21 +140,21 @@ export const Navbar: React.FC = () => {
               href={`https://wa.me/${settings.whatsappNumber.replace(/[^0-9]/g, '')}`}
               target="_blank" 
               rel="noopener noreferrer"
-              className="flex items-center gap-1.5 text-emerald-100 hover:text-[#D4AF37] transition-colors"
+              className="flex items-center gap-1.5 text-[#F5E5BE]/90 hover:text-[#DFB76C] transition-colors"
             >
-              <Phone className="w-3 h-3 text-[#D4AF37] shrink-0" />
+              <Phone className="w-3 h-3 text-[#DFB76C] shrink-0" />
               <span>WhatsApp: +92 316 217618</span>
             </a>
 
             {/* Permanent Pakistani Currency Badge */}
-            <div className="flex items-center gap-1 text-[#D4AF37] font-bold bg-black/30 px-2.5 py-0.5 rounded border border-[#D4AF37]/30">
+            <div className="flex items-center gap-1 text-[#DFB76C] font-bold bg-white/10 px-2.5 py-0.5 rounded border border-[#DFB76C]/40">
               <span>🇵🇰 PKR (Rs.)</span>
             </div>
 
             {/* Track Order Direct */}
             <button 
               onClick={() => navigateTo('track-order')}
-              className="hover:text-[#D4AF37] transition-colors font-medium"
+              className="hover:text-[#DFB76C] transition-colors font-medium text-[#F5E5BE]"
             >
               Track Order
             </button>
@@ -164,12 +162,12 @@ export const Navbar: React.FC = () => {
         </div>
       </div>
 
-      {/* 2. Main Unified Navbar with Luxury Dropdowns (ONE Single Bar) */}
+      {/* 2. Main Royal Midnight Emerald & Liquid Gold Navbar */}
       <nav 
         className={`w-full transition-all duration-300 border-b relative ${
           isScrolled 
-            ? 'bg-[#FDFBF7]/95 backdrop-blur-md border-[#002814]/15 shadow-md py-2.5' 
-            : 'bg-[#FDFBF7] border-black/10 py-3'
+            ? 'glass-emerald border-[#DFB76C]/40 shadow-2xl py-2.5' 
+            : 'bg-[#042918] border-[#DFB76C]/30 shadow-xl py-3.5'
         }`}
       >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -181,8 +179,8 @@ export const Navbar: React.FC = () => {
                 onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
                 className={`p-2 rounded-md transition-colors border ${
                   mobileMenuOpen 
-                    ? 'bg-[#002814] text-white border-[#002814]' 
-                    : 'text-[#111111] hover:text-[#002814] hover:bg-emerald-50 border-neutral-200'
+                    ? 'bg-[#DFB76C] text-[#042918] border-[#DFB76C]' 
+                    : 'text-[#DFB76C] hover:text-white hover:bg-[#063A22] border-[#DFB76C]/40'
                 }`}
                 aria-label="Toggle navigation menu"
               >
@@ -192,7 +190,7 @@ export const Navbar: React.FC = () => {
 
             {/* Brand Logo - Pure Image without text */}
             <div 
-              className="cursor-pointer shrink-0 flex items-center justify-center"
+              className="cursor-pointer shrink-0 flex items-center justify-center transition-transform duration-300 hover:scale-105"
               onClick={() => navigateTo('home')}
               title="Emerald Haya"
             >
@@ -205,14 +203,12 @@ export const Navbar: React.FC = () => {
               {/* Home */}
               <button
                 onClick={() => navigateTo('home')}
-                className={`text-[12.5px] xl:text-[13px] tracking-wider uppercase font-semibold transition-colors relative py-1.5 hover:text-[#002814] whitespace-nowrap ${
-                  activePage === 'home' ? 'text-[#002814]' : 'text-[#111111]/85'
+                className={`text-[12.5px] xl:text-[13px] tracking-wider uppercase font-semibold transition-all duration-300 relative py-1.5 hover:text-[#DFB76C] whitespace-nowrap group ${
+                  activePage === 'home' ? 'text-[#DFB76C]' : 'text-[#FBF9F5]/90'
                 }`}
               >
-                Home
-                {activePage === 'home' && (
-                  <span className="absolute bottom-0 left-0 right-0 h-[2px] bg-[#002814] rounded-full" />
-                )}
+                <span>Home</span>
+                <span className={`absolute bottom-0 left-0 right-0 h-[2px] bg-[#DFB76C] rounded-full transition-all duration-300 ${activePage === 'home' ? 'opacity-100 scale-x-100' : 'opacity-0 scale-x-0 group-hover:opacity-100 group-hover:scale-x-100'}`} />
               </button>
 
               {/* Collections DROPDOWN */}
@@ -226,22 +222,22 @@ export const Navbar: React.FC = () => {
                     setSelectedCategoryFilter('All');
                     navigateTo('shop');
                   }}
-                  className={`text-[12.5px] xl:text-[13px] tracking-wider uppercase font-semibold transition-colors flex items-center gap-1 py-1.5 hover:text-[#002814] whitespace-nowrap ${
+                  className={`text-[12.5px] xl:text-[13px] tracking-wider uppercase font-semibold transition-colors flex items-center gap-1 py-1.5 hover:text-[#DFB76C] whitespace-nowrap ${
                     activePage === 'shop' && !['Abaya & Stole Combo Deals', 'Stoles & Sheilas', 'Magnetic Pins & Brooches'].includes(selectedCategoryFilter)
-                      ? 'text-[#002814]' 
-                      : 'text-[#111111]/85'
+                      ? 'text-[#DFB76C]' 
+                      : 'text-[#FBF9F5]/90'
                   }`}
                 >
                   <span>Collections</span>
-                  <ChevronDown className={`w-3.5 h-3.5 transition-transform duration-200 ${activeDropdown === 'collections' ? 'rotate-180 text-[#002814]' : 'text-neutral-400'}`} />
+                  <ChevronDown className={`w-3.5 h-3.5 transition-transform duration-200 ${activeDropdown === 'collections' ? 'rotate-180 text-[#DFB76C]' : 'text-[#DFB76C]/70'}`} />
                 </button>
 
                 {/* Collections Dropdown Menu Card */}
                 {activeDropdown === 'collections' && (
-                  <div className="absolute top-full left-1/2 -translate-x-1/2 mt-1 w-80 bg-white border border-[#D4AF37]/40 rounded-xl shadow-2xl p-3 z-50 animate-fadeIn">
-                    <div className="px-3 py-1.5 text-[10px] font-bold uppercase tracking-widest text-[#002814] border-b border-neutral-100 flex items-center justify-between">
+                  <div className="absolute top-full left-1/2 -translate-x-1/2 mt-1 w-80 bg-[#042918] border border-[#DFB76C]/50 rounded-xl shadow-2xl p-3 z-50 animate-fadeIn text-[#FBF9F5]">
+                    <div className="px-3 py-1.5 text-[10px] font-bold uppercase tracking-widest text-[#DFB76C] border-b border-white/10 flex items-center justify-between">
                       <span>Haute Couture Lines</span>
-                      <span className="font-mono text-neutral-400">150+ Designs</span>
+                      <span className="font-mono text-neutral-300">150+ Designs</span>
                     </div>
                     <div className="mt-2 space-y-1">
                       {collectionsDropdownItems.map((item) => (
@@ -252,13 +248,13 @@ export const Navbar: React.FC = () => {
                             navigateTo('shop');
                             setActiveDropdown(null);
                           }}
-                          className="p-2.5 rounded-lg hover:bg-emerald-50 cursor-pointer transition-colors group"
+                          className="p-2.5 rounded-lg hover:bg-[#063A22] cursor-pointer transition-colors group"
                         >
-                          <div className="text-xs font-bold text-neutral-900 group-hover:text-[#002814] flex items-center justify-between">
+                          <div className="text-xs font-bold text-white group-hover:text-[#DFB76C] flex items-center justify-between">
                             <span>{item.label}</span>
-                            <ArrowRight className="w-3 h-3 opacity-0 group-hover:opacity-100 transition-opacity text-[#002814]" />
+                            <ArrowRight className="w-3.5 h-3.5 opacity-0 group-hover:opacity-100 transition-opacity text-[#DFB76C]" />
                           </div>
-                          <p className="text-[11px] text-neutral-500 mt-0.5">{item.desc}</p>
+                          <p className="text-[11px] text-neutral-300 mt-0.5">{item.desc}</p>
                         </div>
                       ))}
                       <div 
@@ -267,7 +263,7 @@ export const Navbar: React.FC = () => {
                           navigateTo('shop');
                           setActiveDropdown(null);
                         }}
-                        className="p-2.5 text-center text-xs font-bold uppercase tracking-wider text-[#002814] hover:bg-emerald-50/80 rounded-lg cursor-pointer border-t border-neutral-100 mt-1"
+                        className="p-2.5 text-center text-xs font-bold uppercase tracking-wider text-[#DFB76C] hover:bg-[#063A22] rounded-lg cursor-pointer border-t border-white/10 mt-1"
                       >
                         Explore Complete Boutique Catalog →
                       </div>
@@ -287,25 +283,25 @@ export const Navbar: React.FC = () => {
                     setSelectedCategoryFilter('Abaya & Stole Combo Deals');
                     navigateTo('shop');
                   }}
-                  className={`text-[12.5px] xl:text-[13px] tracking-wider uppercase font-semibold transition-colors flex items-center gap-1.5 py-1.5 hover:text-[#002814] whitespace-nowrap ${
+                  className={`text-[12.5px] xl:text-[13px] tracking-wider uppercase font-semibold transition-colors flex items-center gap-1.5 py-1.5 hover:text-[#DFB76C] whitespace-nowrap ${
                     ['Abaya & Stole Combo Deals', 'Stoles & Sheilas', 'Magnetic Pins & Brooches'].includes(selectedCategoryFilter)
-                      ? 'text-[#002814]' 
-                      : 'text-[#111111]/85'
+                      ? 'text-[#DFB76C]' 
+                      : 'text-[#FBF9F5]/90'
                   }`}
                 >
                   <span>Stoles & Deals</span>
-                  <span className="text-[9px] px-1.5 py-0.2 bg-[#D4AF37] text-neutral-950 font-bold rounded-sm uppercase tracking-wider">
+                  <span className="text-[9px] px-1.5 py-0.2 bg-[#DFB76C] text-[#042918] font-bold rounded-sm uppercase tracking-wider">
                     New
                   </span>
-                  <ChevronDown className={`w-3.5 h-3.5 transition-transform duration-200 ${activeDropdown === 'deals' ? 'rotate-180 text-[#002814]' : 'text-neutral-400'}`} />
+                  <ChevronDown className={`w-3.5 h-3.5 transition-transform duration-200 ${activeDropdown === 'deals' ? 'rotate-180 text-[#DFB76C]' : 'text-[#DFB76C]/70'}`} />
                 </button>
 
                 {/* Stoles & Deals Dropdown Menu Card */}
                 {activeDropdown === 'deals' && (
-                  <div className="absolute top-full left-1/2 -translate-x-1/2 mt-1 w-84 bg-white border border-[#D4AF37]/40 rounded-xl shadow-2xl p-3 z-50 animate-fadeIn">
-                    <div className="px-3 py-1.5 text-[10px] font-bold uppercase tracking-widest text-[#002814] border-b border-neutral-100 flex items-center justify-between">
+                  <div className="absolute top-full left-1/2 -translate-x-1/2 mt-1 w-84 bg-[#042918] border border-[#DFB76C]/50 rounded-xl shadow-2xl p-3 z-50 animate-fadeIn text-[#FBF9F5]">
+                    <div className="px-3 py-1.5 text-[10px] font-bold uppercase tracking-widest text-[#DFB76C] border-b border-white/10 flex items-center justify-between">
                       <span>Curated Accessories & Bundles</span>
-                      <Sparkles className="w-3.5 h-3.5 text-[#D4AF37]" />
+                      <Sparkles className="w-3.5 h-3.5 text-[#DFB76C]" />
                     </div>
                     <div className="mt-2 space-y-1">
                       {dealsDropdownItems.map((item) => (
@@ -317,21 +313,21 @@ export const Navbar: React.FC = () => {
                             setActiveDropdown(null);
                           }}
                           className={`p-2.5 rounded-lg cursor-pointer transition-colors group ${
-                            item.highlight ? 'bg-emerald-50/60 hover:bg-emerald-100/60 border border-emerald-200/50' : 'hover:bg-neutral-50'
+                            item.highlight ? 'bg-[#063A22] border border-[#DFB76C]/40' : 'hover:bg-[#063A22]'
                           }`}
                         >
-                          <div className="text-xs font-bold text-neutral-900 group-hover:text-[#002814] flex items-center justify-between">
+                          <div className="text-xs font-bold text-white group-hover:text-[#DFB76C] flex items-center justify-between">
                             <span className="flex items-center gap-1.5">
-                              {item.isFlash && <Flame className="w-3.5 h-3.5 text-[#D4AF37] fill-[#D4AF37]" />}
+                              {item.isFlash && <Flame className="w-3.5 h-3.5 text-[#DFB76C] fill-[#DFB76C]" />}
                               {item.label}
                             </span>
                             {item.highlight && (
-                              <span className="text-[9px] bg-[#002814] text-white px-1.5 py-0.5 rounded font-bold uppercase">
+                              <span className="text-[9px] bg-[#DFB76C] text-[#042918] px-1.5 py-0.5 rounded font-bold uppercase">
                                 Save 20%
                               </span>
                             )}
                           </div>
-                          <p className="text-[11px] text-neutral-500 mt-0.5">{item.desc}</p>
+                          <p className="text-[11px] text-neutral-300 mt-0.5">{item.desc}</p>
                         </div>
                       ))}
                     </div>
@@ -345,24 +341,24 @@ export const Navbar: React.FC = () => {
                   setSelectedCategoryFilter('All');
                   navigateTo('shop');
                 }}
-                className={`text-[12.5px] xl:text-[13px] tracking-wider uppercase font-semibold transition-colors relative py-1.5 hover:text-[#002814] whitespace-nowrap ${
-                  activePage === 'shop' && selectedCategoryFilter === 'All' ? 'text-[#002814]' : 'text-[#111111]/85'
+                className={`text-[12.5px] xl:text-[13px] tracking-wider uppercase font-semibold transition-colors relative py-1.5 hover:text-[#DFB76C] whitespace-nowrap ${
+                  activePage === 'shop' && selectedCategoryFilter === 'All' ? 'text-[#DFB76C]' : 'text-[#FBF9F5]/90'
                 }`}
               >
                 Shop All
               </button>
 
-              {/* Coming Soon Standalone Highlight - Inactive by default per user request, activates when enabled */}
+              {/* Coming Soon Standalone Highlight */}
               {settings.isComingSoonActive && (
                 <button
                   onClick={() => navigateTo('coming-soon')}
-                  className={`text-[12px] xl:text-[12.5px] tracking-wider uppercase font-semibold transition-colors flex items-center gap-1.5 py-1 px-3 rounded-full border border-[#D4AF37]/50 hover:bg-[#002814] hover:text-white whitespace-nowrap ${
+                  className={`text-[12px] xl:text-[12.5px] tracking-wider uppercase font-semibold transition-colors flex items-center gap-1.5 py-1 px-3 rounded-full border border-[#DFB76C]/60 hover:bg-[#DFB76C] hover:text-[#042918] whitespace-nowrap ${
                     activePage === 'coming-soon' 
-                      ? 'bg-[#002814] text-white border-[#002814]' 
-                      : 'bg-[#FAF7F0] text-neutral-800'
+                      ? 'bg-[#DFB76C] text-[#042918] border-[#DFB76C]' 
+                      : 'bg-[#021C10] text-[#DFB76C]'
                   }`}
                 >
-                  <Crown className="w-3.5 h-3.5 text-[#D4AF37]" />
+                  <Crown className="w-3.5 h-3.5 text-[#DFB76C]" />
                   <span>Coming Soon</span>
                 </button>
               )}
@@ -374,22 +370,22 @@ export const Navbar: React.FC = () => {
                 onMouseLeave={handleMouseLeaveDropdown}
               >
                 <button
-                  className={`text-[12.5px] xl:text-[13px] tracking-wider uppercase font-semibold transition-colors flex items-center gap-1 py-1.5 hover:text-[#002814] whitespace-nowrap ${
+                  className={`text-[12.5px] xl:text-[13px] tracking-wider uppercase font-semibold transition-colors flex items-center gap-1 py-1.5 hover:text-[#DFB76C] whitespace-nowrap ${
                     ['blog', 'about', 'faqs', 'contact', 'coming-soon'].includes(activePage)
-                      ? 'text-[#002814]' 
-                      : 'text-[#111111]/85'
+                      ? 'text-[#DFB76C]' 
+                      : 'text-[#FBF9F5]/90'
                   }`}
                 >
                   <span>Atelier & Brand</span>
-                  <ChevronDown className={`w-3.5 h-3.5 transition-transform duration-200 ${activeDropdown === 'atelier' ? 'rotate-180 text-[#002814]' : 'text-neutral-400'}`} />
+                  <ChevronDown className={`w-3.5 h-3.5 transition-transform duration-200 ${activeDropdown === 'atelier' ? 'rotate-180 text-[#DFB76C]' : 'text-[#DFB76C]/70'}`} />
                 </button>
 
                 {/* Atelier Dropdown Menu Card */}
                 {activeDropdown === 'atelier' && (
-                  <div className="absolute top-full right-0 mt-1 w-80 bg-white border border-[#D4AF37]/40 rounded-xl shadow-2xl p-3 z-50 animate-fadeIn">
-                    <div className="px-3 py-1.5 text-[10px] font-bold uppercase tracking-widest text-[#002814] border-b border-neutral-100 flex items-center justify-between">
+                  <div className="absolute top-full right-0 mt-1 w-80 bg-[#042918] border border-[#DFB76C]/50 rounded-xl shadow-2xl p-3 z-50 animate-fadeIn text-[#FBF9F5]">
+                    <div className="px-3 py-1.5 text-[10px] font-bold uppercase tracking-widest text-[#DFB76C] border-b border-white/10 flex items-center justify-between">
                       <span>The Atelier House</span>
-                      <Scissors className="w-3.5 h-3.5 text-[#D4AF37]" />
+                      <Scissors className="w-3.5 h-3.5 text-[#DFB76C]" />
                     </div>
                     <div className="mt-2 space-y-1">
                       {atelierDropdownItems.map((item) => (
@@ -399,18 +395,18 @@ export const Navbar: React.FC = () => {
                             navigateTo(item.page);
                             setActiveDropdown(null);
                           }}
-                          className={`p-2.5 rounded-lg hover:bg-emerald-50 cursor-pointer transition-colors group ${
-                            item.isComingSoon ? 'bg-[#FAF7F0]' : ''
+                          className={`p-2.5 rounded-lg hover:bg-[#063A22] cursor-pointer transition-colors group ${
+                            item.isComingSoon ? 'bg-[#021C10]' : ''
                           }`}
                         >
-                          <div className="text-xs font-bold text-neutral-900 group-hover:text-[#002814] flex items-center justify-between">
+                          <div className="text-xs font-bold text-white group-hover:text-[#DFB76C] flex items-center justify-between">
                             <span className="flex items-center gap-1.5">
-                              {item.isComingSoon && <Crown className="w-3.5 h-3.5 text-[#D4AF37]" />}
+                              {item.isComingSoon && <Crown className="w-3.5 h-3.5 text-[#DFB76C]" />}
                               {item.label}
                             </span>
-                            <ArrowRight className="w-3 h-3 opacity-0 group-hover:opacity-100 transition-opacity text-[#002814]" />
+                            <ArrowRight className="w-3.5 h-3.5 opacity-0 group-hover:opacity-100 transition-opacity text-[#DFB76C]" />
                           </div>
-                          <p className="text-[11px] text-neutral-500 mt-0.5">{item.desc}</p>
+                          <p className="text-[11px] text-neutral-300 mt-0.5">{item.desc}</p>
                         </div>
                       ))}
                     </div>
@@ -421,8 +417,8 @@ export const Navbar: React.FC = () => {
               {/* Contact */}
               <button
                 onClick={() => navigateTo('contact')}
-                className={`text-[12.5px] xl:text-[13px] tracking-wider uppercase font-semibold transition-colors relative py-1.5 hover:text-[#002814] whitespace-nowrap ${
-                  activePage === 'contact' ? 'text-[#002814]' : 'text-[#111111]/85'
+                className={`text-[12.5px] xl:text-[13px] tracking-wider uppercase font-semibold transition-colors relative py-1.5 hover:text-[#DFB76C] whitespace-nowrap ${
+                  activePage === 'contact' ? 'text-[#DFB76C]' : 'text-[#FBF9F5]/90'
                 }`}
               >
                 Contact
@@ -434,8 +430,8 @@ export const Navbar: React.FC = () => {
               {/* Search Toggle */}
               <button
                 onClick={() => setSearchOpen(!searchOpen)}
-                className={`p-2 rounded-full transition-colors ${
-                  searchOpen ? 'bg-[#002814] text-white' : 'text-[#111111] hover:text-[#002814] hover:bg-neutral-100'
+                className={`p-2 rounded-full transition-colors cursor-pointer ${
+                  searchOpen ? 'bg-[#DFB76C] text-[#042918]' : 'text-[#DFB76C] hover:text-white hover:bg-[#063A22]'
                 }`}
                 aria-label="Search abayas"
                 title="Search"
@@ -446,28 +442,28 @@ export const Navbar: React.FC = () => {
               {/* Wishlist */}
               <button
                 onClick={() => navigateTo('wishlist')}
-                className="p-2 text-[#111111] hover:text-[#002814] hover:bg-neutral-100 rounded-full transition-colors relative"
+                className="p-2 text-[#DFB76C] hover:text-white hover:bg-[#063A22] rounded-full transition-colors relative cursor-pointer"
                 aria-label="Wishlist"
                 title="Wishlist"
               >
                 <Heart className="w-5 h-5" />
                 {wishlistIds.length > 0 && (
-                  <span className="absolute top-0.5 right-0.5 bg-[#002814] text-white text-[10px] w-4 h-4 rounded-full flex items-center justify-center font-bold">
+                  <span className="absolute top-0.5 right-0.5 bg-[#DFB76C] text-[#042918] text-[10px] w-4 h-4 rounded-full flex items-center justify-center font-bold">
                     {wishlistIds.length}
                   </span>
                 )}
               </button>
 
-              {/* Shopping Bag */}
+              {/* Shopping Bag (Opens Slide-Over Mini-Cart Drawer) */}
               <button
-                onClick={() => navigateTo('cart')}
-                className="p-2 text-[#111111] hover:text-[#002814] hover:bg-neutral-100 rounded-full transition-colors relative"
+                onClick={() => setIsCartDrawerOpen(true)}
+                className="p-2 text-[#DFB76C] hover:text-white hover:bg-[#063A22] rounded-full transition-colors relative cursor-pointer"
                 aria-label="Shopping bag"
                 title="Shopping Bag"
               >
                 <ShoppingBag className="w-5 h-5" />
                 {cartTotalCount > 0 && (
-                  <span className="absolute top-0.5 right-0.5 bg-[#D4AF37] text-[#111111] text-[10px] w-4 h-4 rounded-full flex items-center justify-center font-bold shadow-sm">
+                  <span className="absolute top-0.5 right-0.5 bg-[#DFB76C] text-[#042918] text-[10px] w-4 h-4 rounded-full flex items-center justify-center font-bold shadow-sm">
                     {cartTotalCount}
                   </span>
                 )}
@@ -476,7 +472,7 @@ export const Navbar: React.FC = () => {
               {/* Account Link */}
               <button
                 onClick={() => navigateTo('account')}
-                className="p-2 text-[#111111] hover:text-[#002814] hover:bg-neutral-100 rounded-full transition-colors hidden sm:block"
+                className="p-2 text-[#DFB76C] hover:text-white hover:bg-[#063A22] rounded-full transition-colors hidden sm:block cursor-pointer"
                 aria-label="My account"
                 title="Account"
               >
@@ -496,7 +492,7 @@ export const Navbar: React.FC = () => {
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   placeholder="Search 150+ abayas, Medina silk stoles, magnetic pins, or combo deals..."
-                  className="w-full pl-10 pr-10 py-2.5 text-xs bg-white border border-[#002814]/30 rounded-lg focus:outline-none focus:ring-1 focus:ring-[#002814] shadow-inner"
+                  className="w-full pl-10 pr-10 py-2.5 text-xs bg-white border border-[#042918]/30 rounded-lg focus:outline-none focus:ring-1 focus:ring-[#042918] shadow-inner"
                 />
                 {searchQuery && (
                   <button 
@@ -510,7 +506,7 @@ export const Navbar: React.FC = () => {
 
               {/* Instant Search Results Dropdown */}
               {searchResults.length > 0 && (
-                <div className="absolute left-0 right-0 top-full mt-2 bg-white border border-[#D4AF37]/30 shadow-2xl rounded-lg overflow-hidden z-50">
+                <div className="absolute left-0 right-0 top-full mt-2 bg-white border border-[#DFB76C]/30 shadow-2xl rounded-lg overflow-hidden z-50">
                   <div className="p-2 text-[11px] font-semibold text-neutral-400 uppercase tracking-wider bg-[#F8F6F0]">
                     Suggested Haute Couture Pieces ({searchResults.length})
                   </div>
@@ -527,9 +523,9 @@ export const Navbar: React.FC = () => {
                         referrerPolicy="no-referrer"
                       />
                       <div className="flex-1 min-w-0">
-                        <div className="text-xs text-[#002814] uppercase tracking-wider font-semibold">{item.category}</div>
+                        <div className="text-xs text-[#042918] uppercase tracking-wider font-semibold">{item.category}</div>
                         <div className="text-sm font-medium text-neutral-900 truncate">{item.name}</div>
-                        <div className="text-xs text-[#002814] font-bold font-mono">{formatPrice(item.price)}</div>
+                        <div className="text-xs text-[#042918] font-bold font-mono">{formatPrice(item.price)}</div>
                       </div>
                     </div>
                   ))}
@@ -539,7 +535,7 @@ export const Navbar: React.FC = () => {
                       navigateTo('shop');
                       setSearchOpen(false);
                     }}
-                    className="p-2 text-center text-xs text-[#002814] font-bold bg-[#FDFBF7] hover:bg-emerald-50 cursor-pointer transition-colors uppercase tracking-wider"
+                    className="p-2 text-center text-xs text-[#042918] font-bold bg-[#FBF9F5] hover:bg-emerald-50 cursor-pointer transition-colors uppercase tracking-wider"
                   >
                     View All Results in Boutique Catalog →
                   </div>
@@ -559,7 +555,7 @@ export const Navbar: React.FC = () => {
                     navigateTo('home');
                     setMobileMenuOpen(false);
                   }}
-                  className="text-left text-xs uppercase tracking-wider p-2.5 rounded font-semibold bg-[#FDFBF7] border border-neutral-200"
+                  className="text-left text-xs uppercase tracking-wider p-2.5 rounded font-semibold bg-[#FBF9F5] border border-neutral-200"
                 >
                   Home
                 </button>
@@ -569,7 +565,7 @@ export const Navbar: React.FC = () => {
                     navigateTo('shop');
                     setMobileMenuOpen(false);
                   }}
-                  className="text-left text-xs uppercase tracking-wider p-2.5 rounded font-semibold bg-[#002814] text-white"
+                  className="text-left text-xs uppercase tracking-wider p-2.5 rounded font-semibold bg-[#042918] text-white"
                 >
                   Shop All (150+)
                 </button>
@@ -582,7 +578,7 @@ export const Navbar: React.FC = () => {
                   className="w-full flex items-center justify-between p-3 text-xs uppercase font-bold tracking-wider bg-[#FAF7F0] text-neutral-900"
                 >
                   <span>Haute Collections</span>
-                  <ChevronDown className={`w-4 h-4 transition-transform ${mobileAccordions.collections ? 'rotate-180 text-[#002814]' : ''}`} />
+                  <ChevronDown className={`w-4 h-4 transition-transform ${mobileAccordions.collections ? 'rotate-180 text-[#042918]' : ''}`} />
                 </button>
                 {mobileAccordions.collections && (
                   <div className="p-2 space-y-1 bg-white">
@@ -597,7 +593,7 @@ export const Navbar: React.FC = () => {
                         className="w-full text-left text-xs p-2 rounded hover:bg-emerald-50 text-neutral-800 flex justify-between"
                       >
                         <span>{item.label}</span>
-                        <ArrowRight className="w-3 h-3 text-[#002814]" />
+                        <ArrowRight className="w-3 h-3 text-[#042918]" />
                       </button>
                     ))}
                   </div>
@@ -605,16 +601,16 @@ export const Navbar: React.FC = () => {
               </div>
 
               {/* Accordion 2: Stoles, Pins & Deals */}
-              <div className="border border-[#D4AF37]/50 rounded-lg overflow-hidden">
+              <div className="border border-[#DFB76C]/50 rounded-lg overflow-hidden">
                 <button
                   onClick={() => setMobileAccordions(prev => ({ ...prev, deals: !prev.deals }))}
-                  className="w-full flex items-center justify-between p-3 text-xs uppercase font-bold tracking-wider bg-emerald-50 text-[#002814]"
+                  className="w-full flex items-center justify-between p-3 text-xs uppercase font-bold tracking-wider bg-emerald-50 text-[#042918]"
                 >
                   <span className="flex items-center gap-1.5">
-                    <Sparkles className="w-3.5 h-3.5 text-[#D4AF37]" />
+                    <Sparkles className="w-3.5 h-3.5 text-[#DFB76C]" />
                     <span>Stoles, Pins & Deals</span>
                   </span>
-                  <ChevronDown className={`w-4 h-4 transition-transform ${mobileAccordions.deals ? 'rotate-180 text-[#002814]' : ''}`} />
+                  <ChevronDown className={`w-4 h-4 transition-transform ${mobileAccordions.deals ? 'rotate-180 text-[#042918]' : ''}`} />
                 </button>
                 {mobileAccordions.deals && (
                   <div className="p-2 space-y-1 bg-white">
@@ -629,7 +625,7 @@ export const Navbar: React.FC = () => {
                         className="w-full text-left text-xs p-2 rounded hover:bg-emerald-50 text-neutral-800 flex justify-between items-center"
                       >
                         <span className="font-semibold">{item.label}</span>
-                        <ArrowRight className="w-3 h-3 text-[#002814]" />
+                        <ArrowRight className="w-3 h-3 text-[#042918]" />
                       </button>
                     ))}
                   </div>
@@ -643,7 +639,7 @@ export const Navbar: React.FC = () => {
                   className="w-full flex items-center justify-between p-3 text-xs uppercase font-bold tracking-wider bg-[#FAF7F0] text-neutral-900"
                 >
                   <span>Atelier & Heritage</span>
-                  <ChevronDown className={`w-4 h-4 transition-transform ${mobileAccordions.atelier ? 'rotate-180 text-[#002814]' : ''}`} />
+                  <ChevronDown className={`w-4 h-4 transition-transform ${mobileAccordions.atelier ? 'rotate-180 text-[#042918]' : ''}`} />
                 </button>
                 {mobileAccordions.atelier && (
                   <div className="p-2 space-y-1 bg-white">
@@ -657,7 +653,7 @@ export const Navbar: React.FC = () => {
                         className="w-full text-left text-xs p-2 rounded hover:bg-emerald-50 text-neutral-800 flex justify-between items-center"
                       >
                         <span>{item.label}</span>
-                        <ArrowRight className="w-3 h-3 text-[#002814]" />
+                        <ArrowRight className="w-3 h-3 text-[#042918]" />
                       </button>
                     ))}
                   </div>
@@ -672,9 +668,9 @@ export const Navbar: React.FC = () => {
                       navigateTo('coming-soon');
                       setMobileMenuOpen(false);
                     }}
-                    className="flex items-center gap-1.5 text-[#002814] font-bold"
+                    className="flex items-center gap-1.5 text-[#042918] font-bold"
                   >
-                    <Crown className="w-4 h-4 text-[#D4AF37]" />
+                    <Crown className="w-4 h-4 text-[#DFB76C]" />
                     <span>Coming Soon Drop</span>
                   </button>
                 )}
@@ -682,9 +678,9 @@ export const Navbar: React.FC = () => {
                   href={`https://wa.me/${settings.whatsappNumber.replace(/[^0-9]/g, '')}`}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="flex items-center gap-1.5 text-[#002814] font-bold"
+                  className="flex items-center gap-1.5 text-[#042918] font-bold"
                 >
-                  <Phone className="w-4 h-4 text-[#D4AF37]" />
+                  <Phone className="w-4 h-4 text-[#DFB76C]" />
                   <span>WhatsApp Concierge</span>
                 </a>
               </div>

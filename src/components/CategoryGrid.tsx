@@ -4,51 +4,42 @@ import { useStore } from '../context/StoreContext';
 import { DUBAI_IMAGE } from '../services/seedData';
 
 export const CategoryGrid: React.FC = () => {
-  const { categories, setSelectedCategoryFilter, navigateTo } = useStore();
+  const { activeCategories, setSelectedCategoryFilter, navigateTo } = useStore();
 
   const handleCategorySelect = (categoryName: string) => {
     setSelectedCategoryFilter(categoryName);
     navigateTo('shop');
   };
 
+  if (activeCategories.length === 0) return null;
+
   return (
-    <section className="py-16 sm:py-24 bg-[#FDFBF7]">
+    <section className="py-16 sm:py-24 bg-[#FBF9F5]">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        {/* Section Header */}
-        <div className="flex flex-col md:flex-row md:items-end justify-between mb-12">
-          <div>
-            <span className="text-[#002814] text-xs font-semibold tracking-[0.25em] uppercase">
-              Curated Haute Couture
-            </span>
-            <h2 className="font-serif text-3xl sm:text-4xl lg:text-5xl font-light text-[#111111] mt-2">
-              Explore Collections & Apparel
-            </h2>
-          </div>
-          <button
-            onClick={() => {
-              setSelectedCategoryFilter('All');
-              navigateTo('shop');
-            }}
-            className="mt-4 md:mt-0 text-xs uppercase tracking-wider text-[#002814] hover:text-[#001A0D] font-semibold flex items-center gap-1 group cursor-pointer"
-          >
-            <span>View All ({categories.length}) Categories</span>
-            <ArrowUpRight className="w-4 h-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-          </button>
+        {/* Section Header - Centered & Bold */}
+        <div className="text-center max-w-2xl mx-auto mb-12">
+          <span className="text-[#DFB76C] text-xs font-bold tracking-[0.25em] uppercase">
+            Curated Designer Edits
+          </span>
+          <h2 className="font-serif text-3xl sm:text-4xl lg:text-5xl font-bold text-[#042918] mt-2">
+            Explore Collections & Apparel
+          </h2>
+          <div className="w-16 h-0.5 bg-[#DFB76C] mx-auto mt-3" />
         </div>
 
-        {/* Categories Grid */}
+        {/* Categories Grid - STRICTLY ONLY CATEGORIES WITH PRODUCTS */}
         <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-6">
-          {categories.slice(0, 8).map((cat) => (
+          {activeCategories.slice(0, 8).map((cat) => (
             <div
               key={cat.id}
               onClick={() => handleCategorySelect(cat.name)}
-              className="group relative aspect-[4/5] rounded-sm overflow-hidden bg-neutral-900 cursor-pointer shadow-sm hover:shadow-xl transition-all duration-500"
+              className="group relative aspect-[4/5] rounded-md overflow-hidden bg-neutral-950 cursor-pointer shadow-md hover:shadow-2xl transition-all duration-500 border border-neutral-200/80 hover:border-[#DFB76C] hover:-translate-y-1"
             >
               {/* Category Image */}
               <img
                 src={cat.image || DUBAI_IMAGE}
                 alt={cat.name}
-                className="w-full h-full object-cover object-center transition-transform duration-700 group-hover:scale-110 opacity-85 group-hover:opacity-100"
+                className="w-full h-full object-cover object-center transition-transform duration-1000 ease-out group-hover:scale-108 opacity-90 group-hover:opacity-100"
                 referrerPolicy="no-referrer"
                 onError={(e) => {
                   (e.currentTarget as HTMLImageElement).src = DUBAI_IMAGE;
@@ -56,14 +47,17 @@ export const CategoryGrid: React.FC = () => {
               />
 
               {/* Scrim Overlay */}
-              <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/30 to-transparent" />
+              <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/40 to-transparent transition-opacity duration-300" />
 
               {/* Category Details at Bottom */}
-              <div className="absolute inset-x-0 bottom-0 p-5 flex flex-col justify-end text-white">
-                <span className="text-[10px] uppercase tracking-widest text-[#D4AF37] font-semibold">
-                  {cat.productCount} Tailored Designs
-                </span>
-                <h3 className="font-serif text-xl sm:text-2xl font-normal text-white mt-1 group-hover:text-[#D4AF37] transition-colors">
+              <div className="absolute inset-x-0 bottom-0 p-4 sm:p-5 flex flex-col justify-end text-white z-10">
+                <div className="flex items-center gap-2 mb-1">
+                  <span className="w-3 h-[1px] bg-[#DFB76C]" />
+                  <span className="text-[10px] uppercase tracking-widest text-[#DFB76C] font-semibold">
+                    {cat.productCount} Designs
+                  </span>
+                </div>
+                <h3 className="font-serif text-lg sm:text-2xl font-normal text-white mt-0.5 group-hover:text-[#F5E5BE] transition-colors duration-300">
                   {cat.name}
                 </h3>
                 <p className="text-[11px] text-neutral-300 mt-1 line-clamp-1 opacity-0 group-hover:opacity-100 transition-opacity duration-300">
@@ -71,8 +65,8 @@ export const CategoryGrid: React.FC = () => {
                 </p>
               </div>
 
-              {/* Top-Right Arrow badge */}
-              <div className="absolute top-3 right-3 w-8 h-8 rounded-full bg-white/20 backdrop-blur-md flex items-center justify-center text-white opacity-0 group-hover:opacity-100 transition-all duration-300">
+              {/* Top-Right Arrow badge with smooth glassmorphism */}
+              <div className="absolute top-3 right-3 w-8 h-8 rounded-full bg-black/40 backdrop-blur-md border border-white/20 flex items-center justify-center text-white opacity-0 group-hover:opacity-100 group-hover:border-[#DFB76C] group-hover:text-[#DFB76C] transition-all duration-300 shadow-md">
                 <ArrowUpRight className="w-4 h-4" />
               </div>
             </div>

@@ -8,15 +8,15 @@ export const OfferSection: React.FC = () => {
   const offers = [
     {
       icon: Sparkles,
-      title: '20% OFF First Order',
-      description: 'Use atelier code EMERALD20 at bag checkout or on WhatsApp.',
+      title: '20% Privilege Discount',
+      description: 'Use client privilege code EMERALD20 at boutique checkout.',
       highlight: 'Exclusive Welcome'
     },
     {
       icon: Globe,
-      title: 'Worldwide Express Freight',
-      description: `Complimentary door-to-door courier on orders above $${settings.freeShippingThreshold}.`,
-      highlight: 'Direct from Dubai'
+      title: 'Worldwide Express Courier',
+      description: `Complimentary white-glove delivery on qualifying boutique orders.`,
+      highlight: 'Global Delivery'
     },
     {
       icon: MessageCircle,
@@ -26,8 +26,8 @@ export const OfferSection: React.FC = () => {
     },
     {
       icon: ShieldCheck,
-      title: 'Authentic Gulf Textiles',
-      description: '100% genuine Grade-A Korean Nida, Japanese Crepe & Medina Silk.',
+      title: 'Haute Couture Textiles',
+      description: '100% genuine Grade-A Japanese Crepe, Italian Silk & Fine Weaves.',
       highlight: 'Certified Quality'
     },
     {
@@ -39,26 +39,26 @@ export const OfferSection: React.FC = () => {
   ];
 
   return (
-    <section className="bg-[#001A0D] text-[#FDFBF7] py-10 px-4 sm:px-6 lg:px-8 border-y border-[#D4AF37]/30">
-      <div className="max-w-7xl mx-auto">
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-6 lg:gap-8">
+    <section className="bg-[#FBF9F5] text-[#0E1210] py-12 px-4 sm:px-6 lg:px-8 border-y border-[#DFB76C]/30 relative overflow-hidden">
+      <div className="max-w-7xl mx-auto relative z-10">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-5 sm:gap-6">
           {offers.map((offer, idx) => {
             const Icon = offer.icon;
             return (
               <div 
                 key={idx}
-                className="flex flex-col items-center sm:items-start text-center sm:text-left p-4 rounded-sm bg-white/5 border border-white/10 hover:border-[#D4AF37]/50 transition-colors"
+                className="flex flex-col items-center text-center p-5 rounded-lg bg-white border border-neutral-200/90 hover:border-[#DFB76C] hover:-translate-y-1 transition-all duration-300 shadow-xs hover:shadow-xl group"
               >
-                <div className="p-2.5 rounded-full bg-[#002814] text-[#D4AF37] mb-3 shadow-inner">
+                <div className="p-3 rounded-full bg-[#042918] text-[#DFB76C] mb-3.5 shadow-sm border border-[#DFB76C]/30 group-hover:scale-110 group-hover:bg-[#063A22] transition-all duration-300">
                   <Icon className="w-5 h-5" />
                 </div>
-                <span className="text-[10px] uppercase tracking-[0.2em] text-[#D4AF37] font-semibold mb-1">
+                <span className="text-[10px] uppercase tracking-[0.2em] text-[#DFB76C] font-bold mb-1">
                   {offer.highlight}
                 </span>
-                <h4 className="font-serif text-base font-semibold text-white mb-1.5">
+                <h4 className="font-serif text-base font-bold text-[#042918] mb-1.5 transition-colors">
                   {offer.title}
                 </h4>
-                <p className="text-xs text-neutral-300 leading-relaxed">
+                <p className="text-xs text-neutral-600 leading-relaxed font-light">
                   {offer.description}
                 </p>
               </div>

@@ -1,6 +1,5 @@
 /**
- * Image upload and optimization utility with direct ImgBB Cloud CDN integration
- * Uses API key: d497422bf88630579f6e862ddfab3590
+ * Image upload and optimization utility with direct Firebase Storage & ImgBB Cloud CDN integration
  * Provides instant permanent image URLs with zero size limits
  */
 import { uploadImageToImgBB, DEFAULT_IMGBB_API_KEY } from './imgbbService';
@@ -17,8 +16,8 @@ export interface ProcessedImageResult {
 }
 
 /**
- * Uploads an image file to ImgBB CDN with fallback to Firebase Storage / local Base64
- * Zero limit on image size or dimensions
+ * Uploads an image file to Cloud Storage (Firebase Storage or ImgBB CDN) with permanent URL output.
+ * Never expires, zero limit on image size or dimensions.
  */
 export const processImageFile = async (
   file: File,
@@ -28,17 +27,7 @@ export const processImageFile = async (
     throw new Error('Please select a valid image file (JPEG, PNG, WebP, GIF, etc.)');
   }
 
-  // 1. Primary: Upload directly to ImgBB Cloud CDN
-  try {
-    const imgbbResult = await uploadImageToImgBB(file, customApiKey || DEFAULT_IMGBB_API_KEY);
-    if (imgbbResult?.url) {
-      return imgbbResult.url;
-    }
-  } catch (imgbbError) {
-    console.warn('ImgBB direct upload failed, attempting storage fallback:', imgbbError);
-  }
-
-  // 2. Read local data URL for preview and Firebase Storage fallback
+  // Read local data URL
   const localDataUrl = await new Promise<string>((resolve, reject) => {
     const reader = new FileReader();
     reader.onerror = () => reject(new Error('Failed to read image file from your PC'));
@@ -46,7 +35,7 @@ export const processImageFile = async (
     reader.readAsDataURL(file);
   });
 
-  // 3. Fallback: Firebase Storage if configured
+  // 1. Primary: Upload to Firebase Storage bucket if active
   if (storage) {
     try {
       const fileExt = file.name.split('.').pop() || 'jpg';
@@ -58,10 +47,20 @@ export const processImageFile = async (
         return downloadUrl;
       }
     } catch (storageError) {
-      console.warn('Firebase Storage fallback failed:', storageError);
+      console.warn('Firebase Storage upload notice, falling back to ImgBB CDN:', storageError);
     }
   }
 
-  // 4. Final resilient fallback: Local Base64 Data URL so the user is never blocked
+  // 2. Secondary: High-speed upload to ImgBB Cloud CDN
+  try {
+    const imgbbResult = await uploadImageToImgBB(file, customApiKey || DEFAULT_IMGBB_API_KEY);
+    if (imgbbResult?.url) {
+      return imgbbResult.url;
+    }
+  } catch (imgbbError) {
+    console.warn('ImgBB direct upload notice:', imgbbError);
+  }
+
+  // 3. Final resilient fallback: Local Base64 Data URL so user is never blocked
   return localDataUrl;
 };

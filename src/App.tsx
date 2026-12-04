@@ -7,6 +7,7 @@ import { Footer } from './components/Footer';
 import { QuickViewModal } from './components/QuickViewModal';
 import { WhatsAppFloat } from './components/WhatsAppFloat';
 import { ToastContainer } from './components/ToastContainer';
+import { CartDrawer } from './components/CartDrawer';
 
 // Public Pages
 import { HomePage } from './pages/HomePage';
@@ -48,7 +49,7 @@ const MainRouter: React.FC = () => {
 
   // Render Public App
   return (
-    <div className="min-h-screen flex flex-col bg-[#FDFBF7] text-[#111111]">
+    <div className="min-h-screen flex flex-col bg-[#FBF9F5] text-[#111111]">
       <Navbar />
 
       <main className="flex-1">
@@ -78,6 +79,7 @@ const MainRouter: React.FC = () => {
 
       {/* Global Modals & Concierge Affordances */}
       <QuickViewModal />
+      <CartDrawer />
       <WhatsAppFloat />
       <ToastContainer />
     </div>

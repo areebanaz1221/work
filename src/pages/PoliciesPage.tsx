@@ -16,11 +16,11 @@ export const PoliciesPage: React.FC = () => {
   );
 
   return (
-    <div className="w-full bg-[#FDFBF7] py-12 sm:py-20 min-h-[75vh]">
+    <div className="w-full bg-[#FBF9F5] py-12 sm:py-20 min-h-[75vh]">
       <div className="max-w-4xl mx-auto px-4 sm:px-6">
         {/* Header */}
         <div className="text-center mb-10">
-          <span className="text-[#002814] text-xs font-semibold uppercase tracking-[0.25em] block mb-1">
+          <span className="text-[#042918] text-xs font-semibold uppercase tracking-[0.25em] block mb-1">
             Boutique Governance
           </span>
           <h1 className="font-serif text-3xl sm:text-5xl font-light text-[#111111]">
@@ -34,7 +34,7 @@ export const PoliciesPage: React.FC = () => {
             onClick={() => setActiveTab('shipping')}
             className={`py-3 px-5 text-xs font-bold uppercase tracking-wider whitespace-nowrap transition-colors flex items-center gap-2 border-b-2 ${
               activeTab === 'shipping'
-                ? 'border-[#002814] text-[#002814] bg-white'
+                ? 'border-[#042918] text-[#042918] bg-white'
                 : 'border-transparent text-neutral-500 hover:text-black'
             }`}
           >
@@ -46,7 +46,7 @@ export const PoliciesPage: React.FC = () => {
             onClick={() => setActiveTab('refund')}
             className={`py-3 px-5 text-xs font-bold uppercase tracking-wider whitespace-nowrap transition-colors flex items-center gap-2 border-b-2 ${
               activeTab === 'refund'
-                ? 'border-[#002814] text-[#002814] bg-white'
+                ? 'border-[#042918] text-[#042918] bg-white'
                 : 'border-transparent text-neutral-500 hover:text-black'
             }`}
           >
@@ -58,7 +58,7 @@ export const PoliciesPage: React.FC = () => {
             onClick={() => setActiveTab('privacy')}
             className={`py-3 px-5 text-xs font-bold uppercase tracking-wider whitespace-nowrap transition-colors flex items-center gap-2 border-b-2 ${
               activeTab === 'privacy'
-                ? 'border-[#002814] text-[#002814] bg-white'
+                ? 'border-[#042918] text-[#042918] bg-white'
                 : 'border-transparent text-neutral-500 hover:text-black'
             }`}
           >
@@ -70,7 +70,7 @@ export const PoliciesPage: React.FC = () => {
             onClick={() => setActiveTab('terms')}
             className={`py-3 px-5 text-xs font-bold uppercase tracking-wider whitespace-nowrap transition-colors flex items-center gap-2 border-b-2 ${
               activeTab === 'terms'
-                ? 'border-[#002814] text-[#002814] bg-white'
+                ? 'border-[#042918] text-[#042918] bg-white'
                 : 'border-transparent text-neutral-500 hover:text-black'
             }`}
           >

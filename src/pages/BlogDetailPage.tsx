@@ -16,20 +16,20 @@ export const BlogDetailPage: React.FC = () => {
   };
 
   return (
-    <div className="w-full bg-[#FDFBF7] py-12 sm:py-20 min-h-[75vh]">
+    <div className="w-full bg-[#FBF9F5] py-12 sm:py-20 min-h-[75vh]">
       <div className="max-w-3xl mx-auto px-4 sm:px-6">
         {/* Navigation back */}
         <button
           onClick={() => navigateTo('blog')}
-          className="flex items-center gap-1.5 text-xs text-[#002814] uppercase tracking-wider font-semibold hover:underline mb-8"
+          className="flex items-center gap-1.5 text-xs text-[#042918] uppercase tracking-wider font-semibold hover:underline mb-8"
         >
           <ArrowLeft className="w-4 h-4" />
           <span>Back to Gazette</span>
         </button>
 
         {/* Category & Meta */}
-        <div className="flex items-center gap-2 text-xs text-[#002814] font-semibold uppercase tracking-[0.2em] mb-2">
-          <Sparkles className="w-3.5 h-3.5 text-[#D4AF37]" />
+        <div className="flex items-center gap-2 text-xs text-[#042918] font-semibold uppercase tracking-[0.2em] mb-2">
+          <Sparkles className="w-3.5 h-3.5 text-[#DFB76C]" />
           <span>{post.category}</span>
         </div>
 
@@ -59,7 +59,7 @@ export const BlogDetailPage: React.FC = () => {
         </div>
 
         {/* Hero Image */}
-        <div className="relative aspect-[16/9] rounded-sm overflow-hidden shadow-xl mb-10 border border-[#D4AF37]/30">
+        <div className="relative aspect-[16/9] rounded-sm overflow-hidden shadow-xl mb-10 border border-[#DFB76C]/30">
           <img
             src={post.coverImage}
             alt={post.title}
@@ -76,9 +76,9 @@ export const BlogDetailPage: React.FC = () => {
         </div>
 
         {/* Author Footer Box */}
-        <div className="mt-14 p-6 bg-white border border-[#002814]/15 rounded-sm flex items-center justify-between">
+        <div className="mt-14 p-6 bg-white border border-[#042918]/15 rounded-sm flex items-center justify-between">
           <div>
-            <span className="text-[10px] uppercase tracking-widest text-[#002814] font-semibold block">
+            <span className="text-[10px] uppercase tracking-widest text-[#042918] font-semibold block">
               Editorial Contributor
             </span>
             <h4 className="font-serif text-lg font-bold text-neutral-900 mt-0.5">{post.author}</h4>
@@ -86,7 +86,7 @@ export const BlogDetailPage: React.FC = () => {
           </div>
           <button
             onClick={() => navigateTo('shop')}
-            className="px-5 py-2.5 bg-[#002814] hover:bg-[#001A0D] text-white text-xs font-bold uppercase tracking-wider rounded"
+            className="px-5 py-2.5 bg-[#042918] hover:bg-[#02180E] text-white text-xs font-bold uppercase tracking-wider rounded"
           >
             Shop The Edit
           </button>

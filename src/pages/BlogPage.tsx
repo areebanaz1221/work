@@ -7,11 +7,11 @@ export const BlogPage: React.FC = () => {
   const { navigateTo } = useStore();
 
   return (
-    <div className="w-full bg-[#FDFBF7] py-12 sm:py-20 min-h-[75vh]">
+    <div className="w-full bg-[#FBF9F5] py-12 sm:py-20 min-h-[75vh]">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Header */}
         <div className="text-center max-w-2xl mx-auto mb-16">
-          <span className="text-[#002814] text-xs font-semibold uppercase tracking-[0.25em] block mb-1">
+          <span className="text-[#042918] text-xs font-semibold uppercase tracking-[0.25em] block mb-1">
             Editorial & Heritage
           </span>
           <h1 className="font-serif text-3xl sm:text-5xl font-light text-[#111111]">
@@ -28,7 +28,7 @@ export const BlogPage: React.FC = () => {
             <div
               key={post.id}
               onClick={() => navigateTo('blog-detail', post.id)}
-              className="group bg-white border border-[#002814]/15 rounded-sm overflow-hidden shadow-sm hover:shadow-xl transition-all duration-300 cursor-pointer flex flex-col justify-between"
+              className="group bg-white border border-[#042918]/15 rounded-sm overflow-hidden shadow-sm hover:shadow-xl transition-all duration-300 cursor-pointer flex flex-col justify-between"
             >
               <div>
                 <div className="relative aspect-[16/10] overflow-hidden bg-neutral-900">
@@ -38,7 +38,7 @@ export const BlogPage: React.FC = () => {
                     className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
                     referrerPolicy="no-referrer"
                   />
-                  <span className="absolute top-3 left-3 bg-[#001A0D] text-[#D4AF37] text-[10px] font-semibold uppercase tracking-wider px-2 py-0.5">
+                  <span className="absolute top-3 left-3 bg-[#02180E] text-[#DFB76C] text-[10px] font-semibold uppercase tracking-wider px-2 py-0.5">
                     {post.category}
                   </span>
                 </div>
@@ -53,7 +53,7 @@ export const BlogPage: React.FC = () => {
                     </span>
                   </div>
 
-                  <h3 className="font-serif text-xl font-bold text-neutral-900 group-hover:text-[#002814] transition-colors leading-snug">
+                  <h3 className="font-serif text-xl font-bold text-neutral-900 group-hover:text-[#042918] transition-colors leading-snug">
                     {post.title}
                   </h3>
 
@@ -63,7 +63,7 @@ export const BlogPage: React.FC = () => {
                 </div>
               </div>
 
-              <div className="p-6 pt-0 border-t border-neutral-100 flex items-center justify-between text-xs text-[#002814] font-semibold uppercase tracking-wider">
+              <div className="p-6 pt-0 border-t border-neutral-100 flex items-center justify-between text-xs text-[#042918] font-semibold uppercase tracking-wider">
                 <span>Read Full Essay</span>
                 <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
               </div>

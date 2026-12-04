@@ -11,7 +11,8 @@ import {
   CurrencyCode, 
   OrderStatus,
   NavMenuItem,
-  CurrencyConfig
+  CurrencyConfig,
+  AppUser
 } from '../types';
 import { StorageService } from '../services/storageService';
 import { INITIAL_CURRENCY_RATES, INITIAL_NAV_MENU_ITEMS } from '../services/seedData';
@@ -33,6 +34,7 @@ interface StoreContextType {
   // Products & Categories
   products: Product[];
   categories: Category[];
+  activeCategories: Category[]; // Empty categories automatically eliminated everywhere
   addCategory: (category: Omit<Category, 'id' | 'productCount'> & { id?: string; productCount?: number }) => void;
   updateCategory: (id: string, updates: Partial<Category>) => void;
   deleteCategory: (id: string) => void;
@@ -42,6 +44,13 @@ interface StoreContextType {
   resetProductsToDefault: () => void;
   quickViewProduct: Product | null;
   setQuickViewProduct: (product: Product | null) => void;
+
+  // Staff & Admin User Management
+  users: AppUser[];
+  addUser: (userData: Omit<AppUser, 'id' | 'createdAt'>) => void;
+  updateUser: (id: string, updates: Partial<AppUser>) => void;
+  deleteUser: (id: string) => void;
+  toggleUserStatus: (id: string) => void;
 
   // Cart
   cart: CartItem[];
@@ -54,6 +63,8 @@ interface StoreContextType {
   cartDiscount: number;
   cartShipping: number;
   cartGrandTotal: number;
+  isCartDrawerOpen: boolean;
+  setIsCartDrawerOpen: (open: boolean) => void;
 
   // Wishlist
   wishlistIds: string[];
@@ -146,8 +157,17 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   // Entities
   const [products, setProducts] = useState<Product[]>([]);
   const [categories, setCategories] = useState<Category[]>([]);
+  const [users, setUsers] = useState<AppUser[]>(() => StorageService.getUsers());
   const [orders, setOrders] = useState<Order[]>([]);
   const [coupons, setCoupons] = useState<Coupon[]>([]);
+
+  // Automatically compute categories that have at least 1 product
+  // Empty categories are strictly eliminated from public storefront
+  const activeCategories = React.useMemo(() => {
+    return categories.filter((cat) =>
+      products.some((p) => p.category === cat.name || p.category === cat.slug)
+    );
+  }, [categories, products]);
   const [settings, setSettings] = useState<StoreSettings>(() => {
     const s = StorageService.getSettings();
     return {
@@ -182,6 +202,7 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   const [appliedCoupon, setAppliedCoupon] = useState<Coupon | null>(null);
   const [currency, setCurrency] = useState<CurrencyCode>('PKR');
   const [quickViewProduct, setQuickViewProduct] = useState<Product | null>(null);
+  const [isCartDrawerOpen, setIsCartDrawerOpen] = useState<boolean>(false);
   const [toasts, setToasts] = useState<Toast[]>([]);
   const [isAdmin, setIsAdmin] = useState<boolean>(StorageService.isAdminLoggedIn());
 
@@ -376,8 +397,8 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     const updated = products.filter((p) => p.id !== id);
     setProducts(updated);
     StorageService.saveProducts(updated);
-    StorageService.deleteProductFromFirestore(id);
-    showToast('Product removed from catalog & Firebase', 'info');
+    StorageService.deleteProductFromFirestore(id, updated);
+    showToast('Product removed permanently from catalog & Firebase', 'info');
   };
 
   const resetProductsToDefault = () => {
@@ -414,8 +435,33 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   const deleteCategory = (id: string) => {
     const updated = categories.filter((c) => c.id !== id);
     setCategories(updated);
-    StorageService.saveCategories(updated);
-    showToast('Category removed from store & Firebase', 'info');
+    StorageService.deleteCategoryFromFirestore(id, updated);
+    showToast('Category removed permanently from store & Firebase', 'info');
+  };
+
+  // Staff & Admin Users CRUD
+  const addUser = (userData: Omit<AppUser, 'id' | 'createdAt'>) => {
+    const newUser = StorageService.addUser(userData);
+    setUsers(StorageService.getUsers());
+    showToast(`User "${newUser.name}" added successfully`);
+  };
+
+  const updateUser = (id: string, updates: Partial<AppUser>) => {
+    const updated = StorageService.updateUser(id, updates);
+    setUsers(updated);
+    showToast('User profile updated successfully');
+  };
+
+  const deleteUser = (id: string) => {
+    const updated = StorageService.deleteUser(id);
+    setUsers(updated);
+    showToast('User removed from team', 'info');
+  };
+
+  const toggleUserStatus = (id: string) => {
+    const updated = StorageService.toggleUserStatus(id);
+    setUsers(updated);
+    showToast('User account status changed');
   };
 
   // Cart Management
@@ -435,6 +481,7 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     });
 
     showToast(`Added ${quantity} × ${product.name} (Size ${size}) to Cart`);
+    setIsCartDrawerOpen(true);
   };
 
   const removeFromCart = (productId: string, size: string, color: string) => {
@@ -858,6 +905,7 @@ Kindly confirm availability and atelier dispatch timeline. Thank you!`;
         navigateTo,
         products,
         categories,
+        activeCategories,
         addCategory,
         updateCategory,
         deleteCategory,
@@ -867,6 +915,11 @@ Kindly confirm availability and atelier dispatch timeline. Thank you!`;
         resetProductsToDefault,
         quickViewProduct,
         setQuickViewProduct,
+        users,
+        addUser,
+        updateUser,
+        deleteUser,
+        toggleUserStatus,
         cart,
         addToCart,
         removeFromCart,
@@ -877,6 +930,8 @@ Kindly confirm availability and atelier dispatch timeline. Thank you!`;
         cartDiscount,
         cartShipping,
         cartGrandTotal,
+        isCartDrawerOpen,
+        setIsCartDrawerOpen,
         wishlistIds,
         toggleWishlist,
         isInWishlist,

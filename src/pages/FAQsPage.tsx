@@ -69,11 +69,11 @@ export const FAQsPage: React.FC = () => {
   };
 
   return (
-    <div className="w-full bg-[#FDFBF7] py-12 sm:py-20">
+    <div className="w-full bg-[#FBF9F5] py-12 sm:py-20">
       <div className="max-w-4xl mx-auto px-4 sm:px-6">
         {/* Header */}
         <div className="text-center mb-12">
-          <span className="text-[#002814] text-xs font-semibold uppercase tracking-[0.25em] block mb-1">
+          <span className="text-[#042918] text-xs font-semibold uppercase tracking-[0.25em] block mb-1">
             Assistance & Guidance
           </span>
           <h1 className="font-serif text-3xl sm:text-5xl font-light text-[#111111]">
@@ -92,7 +92,7 @@ export const FAQsPage: React.FC = () => {
               onClick={() => setSelectedCategory(cat)}
               className={`px-3.5 py-1.5 rounded text-xs font-medium transition-colors ${
                 selectedCategory === cat
-                  ? 'bg-[#002814] text-white shadow-sm'
+                  ? 'bg-[#042918] text-white shadow-sm'
                   : 'bg-white border border-neutral-200 text-neutral-700 hover:border-neutral-400'
               }`}
             >
@@ -112,13 +112,13 @@ export const FAQsPage: React.FC = () => {
               >
                 <button
                   onClick={() => toggleAccordion(idx)}
-                  className="w-full p-5 text-left flex items-center justify-between gap-4 hover:bg-[#FDFBF7] transition-colors"
+                  className="w-full p-5 text-left flex items-center justify-between gap-4 hover:bg-[#FBF9F5] transition-colors"
                 >
                   <span className="font-serif text-base sm:text-lg font-bold text-neutral-900">
                     {faq.question}
                   </span>
                   <ChevronDown
-                    className={`w-4 h-4 text-[#002814] shrink-0 transition-transform duration-300 ${
+                    className={`w-4 h-4 text-[#042918] shrink-0 transition-transform duration-300 ${
                       isOpen ? 'rotate-180' : ''
                     }`}
                   />
@@ -134,7 +134,7 @@ export const FAQsPage: React.FC = () => {
         </div>
 
         {/* Direct WhatsApp Callout */}
-        <div className="mt-14 p-6 sm:p-8 bg-[#001A0D] text-white rounded-sm text-center border border-[#D4AF37]/50 shadow-xl">
+        <div className="mt-14 p-6 sm:p-8 bg-[#02180E] text-white rounded-sm text-center border border-[#DFB76C]/50 shadow-xl">
           <h3 className="font-serif text-2xl font-bold text-white mb-2">
             Have a Specific Sizing or Custom Atelier Question?
           </h3>
@@ -145,9 +145,9 @@ export const FAQsPage: React.FC = () => {
             href={`https://wa.me/${settings.whatsappNumber.replace(/[^0-9]/g, '')}`}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-2 px-8 py-3.5 bg-[#002814] hover:bg-[#005246] text-white text-xs font-bold uppercase tracking-wider rounded transition-colors shadow border border-[#D4AF37]/40"
+            className="inline-flex items-center gap-2 px-8 py-3.5 bg-[#042918] hover:bg-[#005246] text-white text-xs font-bold uppercase tracking-wider rounded transition-colors shadow border border-[#DFB76C]/40"
           >
-            <Phone className="w-4 h-4 text-[#D4AF37]" />
+            <Phone className="w-4 h-4 text-[#DFB76C]" />
             <span>Chat with Concierge Now</span>
           </a>
         </div>
